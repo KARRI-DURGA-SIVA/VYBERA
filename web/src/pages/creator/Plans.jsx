@@ -12,19 +12,48 @@ import { planConfirm, planPay, planSimulate, planStart } from '../../lib/creator
 // a monthly credit allowance (1 credit = 1 digital ticket), check-ins never use credits.
 export const PENDING_PLAN = 'beeoak.web.pendingPlan';
 const inr = (n) => '₹' + Number(n || 0).toLocaleString('en-IN');
-const Check = () => <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-label="Included"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>;
 
-const PERKS = (p, yearly) => [
-  ['ticket', `${p.monthlyCredits.toLocaleString('en-IN')} ticket credits ${p.trial ? `for ${p.trialDays} days` : 'every month'}`],
-  ['layers', `${p.featureCount}/${p.featureTotal} organizer features`],
-  ['edit', 'Create & publish events'],
-  ['card', 'Ticket tiers, prices & booking limits'],
-  ['shield', 'Free QR check-ins — never use credits'],
-  ['bolt', '₹0 platform fee on this plan'],
-  ['cal', p.trial ? `Free for ${p.trialDays} days · no payment` : yearly ? 'Billed once for 12 months' : 'Billed monthly · renews each month'],
-];
+const PLAN_FEATURES = {
+  STARTER: { head: 'Run your events', sub: 'Everything to launch and sell your first events.', items: [
+    ['cal', 'Event management', 'Create, publish, update & configure events'],
+    ['ticket', 'Ticket management', 'Categories, pricing, limits & availability'],
+    ['layers', 'Ticket inventory', 'Allocation, assignment, movement & tracking'],
+    ['trend', 'Sales tracking', 'Sold tickets & remaining inventory'],
+    ['users', 'Staff management', 'Manage event staff'],
+    ['gear', 'Event operations', 'Control and monitor basic event operations'],
+  ] },
+  GROWTH: { head: 'Grow your staff network', sub: 'Build and track a multi-level selling team.', items: [
+    ['check', 'Everything in Starter', ''],
+    ['users', 'Staff hierarchy', 'Primary, secondary & subordinate staff'],
+    ['hive', 'Branch management', 'Organize and manage staff branches'],
+    ['share', 'Staff network', 'Manage the complete staff network'],
+    ['layers', 'Staff inventory control', 'Allocate and monitor ticket inventory'],
+    ['trend', 'Staff sales monitoring', 'Track staff sales and distributed tickets'],
+    ['ticket', 'Ticket tracking', 'Sold, remaining & distributed visibility'],
+    ['bell', 'Activity monitoring', 'Booking, event & inventory activity'],
+    ['globe', 'Business visibility', 'Event-wide sales & booking monitoring'],
+  ] },
+  BUSINESS: { head: 'Full control & insight', sub: 'The complete BEE-OAK toolkit for serious organizers.', items: [
+    ['check', 'Everything in Growth', ''],
+    ['layers', 'Inventory monitoring', 'Complete inventory visibility'],
+    ['users', 'Staff activity monitoring', 'Track staff activities'],
+    ['file', 'Transaction history', 'Complete transaction records'],
+    ['trend', 'Analytics', 'Business and event performance insights'],
+    ['search', 'Audit & traceability', 'Track actions and changes'],
+    ['shield', 'Role-based access', 'Control access by role'],
+    ['lock', 'Permission control', 'Manage individual permissions'],
+    ['globe', 'Branch & event visibility', 'Branch and event-level visibility'],
+    ['gear', 'API access enforcement', 'Secure backend access and permissions'],
+  ] },
+  ENTERPRISE: { head: 'Built for high volume', sub: 'All Business features with the most capacity.', items: [
+    ['check', 'Everything in Business', 'All 44 organizer features'],
+    ['bolt', 'Highest credit capacity', '3,000 ticket credits every month'],
+    ['trend', 'High-volume operations', 'Built for large and frequent events'],
+  ] },
+};
 
-export default function PlanWall({ plans, trial, trialAvailable, creditValue = 3.5, onActivated, current = null }) {
+
+export default function PlanWall({ plans, trial, trialAvailable, onActivated, current = null }) {
   const { notify } = useApp();
   const [period, setPeriod] = useState('yearly');
   const all = useMemo(() => [...(trial && trialAvailable ? [trial] : []), ...plans], [trial, trialAvailable, plans]);
@@ -35,15 +64,15 @@ export default function PlanWall({ plans, trial, trialAvailable, creditValue = 3
   const [checkout, setCheckout] = useState(null);
   const plan = all.find((p) => p.id === pick) || all[0];
   const yearly = period === 'yearly';
-  const price = plan.trial ? 0 : yearly ? plan.annualPrice : plan.monthlyPrice;
 
-  const subscribe = async () => {
-    setErr(''); setBusy(true);
+  const subscribe = async (pl = plan) => {
+    setErr(''); setBusy(true); setPick(pl.id);
+    const amt = pl.trial ? 0 : yearly ? pl.annualPrice : pl.monthlyPrice;
     try {
-      if (!plan.trial) { setCheckout({ id: null, amount: price, plan, period }); setBusy(false); return; }
-      const s = await planStart(plan.id, period);
+      if (!pl.trial) { setCheckout({ id: null, amount: amt, plan: pl, period }); setBusy(false); return; }
+      const s = await planStart(pl.id, period);
       if (s.activated) { notify('Free trial started'); onActivated({ subscription: s.subscription, credits: s.credits }); return; }
-      setCheckout({ id: s.subscriptionId, amount: s.amount, plan, period }); setBusy(false);
+      setCheckout({ id: s.subscriptionId, amount: s.amount, plan: pl, period }); setBusy(false);
     } catch (e) { setErr(e.message); setBusy(false); }
   };
   const simulate = async (outcome) => {
@@ -69,39 +98,42 @@ export default function PlanWall({ plans, trial, trialAvailable, creditValue = 3
         </div>
       </div>
 
-      <div className="pw-cards" role="radiogroup" aria-label="Plan" style={{ '--n': all.length }}>
-        {all.map((p) => {
-          const on = p.id === pick;
-          const amt = p.trial ? 0 : yearly ? p.annualPrice : p.monthlyPrice;
+      {trial && trialAvailable && !current && (
+        <div className="pu-trial">
+          <span className="pu-trial-ic"><Icon name="gift" size={22} /></span>
+          <span><b>Try BEE-OAK free for {trial.trialDays} days</b><small>{trial.monthlyCredits} ticket credits · no card needed · one-time</small></span>
+          <button type="button" onClick={() => subscribe(trial)} disabled={busy}>{busy && pick === trial.id && <span className="spinner" />}Start free trial</button>
+        </div>
+      )}
+      <div className="pu-grid">
+        {plans.map((p) => {
+          const mine = current?.planId === p.id;
+          const f = PLAN_FEATURES[p.id] || { head: p.name, sub: '', items: [] };
+          const amt = yearly ? p.annualPrice : p.monthlyPrice;
           return (
-            <button key={p.id} type="button" role="radio" aria-checked={on} className={`pw-c${on ? ' on' : ''}${p.trial ? ' trial' : ''}${p.popular ? ' pop' : ''}`} onClick={() => setPick(p.id)}>
-              {p.popular && <span className="pw-ribbon">Most popular</span>}
-              {p.trial && <span className="pw-ribbon free">Start here</span>}
-              {current?.planId === p.id && <span className="pw-ribbon cur">Current plan</span>}
-              <span className="pw-c-name">{p.name}</span>
-              <span className="pw-c-price">{inr(amt)}<small>{p.trial ? ` · ${p.trialDays} days` : `/${yearly ? 'year' : 'month'}`}</small></span>
-              <span className="pw-c-sub">{p.trial ? 'No card needed · one-time' : yearly ? <>≈ {inr(Math.round(p.annualPrice / 12))}/month · save {inr(p.annualSaving)}</> : <>{inr(p.monthlyPrice * 12)} a year</>}</span>
-              <span className="pw-c-credit"><b>{p.monthlyCredits.toLocaleString('en-IN')}</b> credits{p.trial ? '' : ' / month'}</span>
-              <span className="pw-c-meter" aria-label={`${p.featureCount} of ${p.featureTotal} features`}><i style={{ width: `${(p.featureCount / p.featureTotal) * 100}%` }} /></span>
-              <span className="pw-c-feat">{p.featureCount}/{p.featureTotal} features</span>
-              <span className="pw-c-dot" aria-hidden="true" />
-            </button>
+            <article key={p.id} className={`pu-card${p.popular ? ' pop' : ''}${mine ? ' mine' : ''}`}>
+              {p.popular && <div className="pu-banner">Most popular · {p.monthlyCredits.toLocaleString('en-IN')} credits every month</div>}
+              <div className="pu-in">
+                <div className="pu-name">{p.name}</div>
+                <h3>{f.head}</h3>
+                <p className="pu-sub">{f.sub}</p>
+                {mine ? <button type="button" className="pu-btn ghost" disabled>Your current plan</button>
+                  : <button type="button" className="pu-btn" onClick={() => subscribe(p)} disabled={busy || !!current}><Icon name="spark" size={16} /> {current ? 'Available after current plan' : `Upgrade to ${p.name}`}</button>}
+                <div className="pu-price"><sup>₹</sup>{amt.toLocaleString('en-IN')}<span>/ {yearly ? 'year' : 'month'}</span></div>
+                <p className="pu-price-sub">{yearly ? `≈ ${inr(Math.round(p.annualPrice / 12))}/month · save ${inr(p.annualSaving)}` : `${inr(p.monthlyPrice * 12)} a year if paid monthly`}</p>
+                <div className="pu-credit"><Icon name="ticket" size={18} /><span><b>{p.monthlyCredits.toLocaleString('en-IN')} ticket credits</b> / month</span></div>
+                <ul className="pu-list">
+                  {f.items.map(([ic, t, d]) => <li key={t}><Icon name={ic} size={19} /><span><b>{t}</b>{d && <small>{d}</small>}</span></li>)}
+                </ul>
+                <p className="pu-foot">1 credit = 1 digital ticket · check-ins are free</p>
+              </div>
+            </article>
           );
         })}
       </div>
 
-      <div className="pw-perks">
-        <div className="pw-perks-h"><b>{plan.name}</b><span>{plan.trial ? 'Free trial includes' : 'Everything in this plan'}</span></div>
-        <ul>{PERKS(plan, yearly).map(([ic, t]) => <li key={t}><span className="pw-pi"><Icon name={ic} size={18} /></span><span>{t}</span><Check /></li>)}</ul>
-        <p className="pw-note">1 credit = 1 digital ticket issued · credit value ₹{creditValue.toFixed(2)} each</p>
-      </div>
-
       {err && <div className="alert err pw-err"><Icon name="info" />{err}</div>}
       {current && <div className="pw-current"><Icon name="info" size={18} /><span>You’re on <b>{current.plan}</b> until {new Date(current.renewalDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}. You can choose a new plan when it ends — mid-term upgrades open soon.</span></div>}
-      <button type="button" className={`pw-cta${plan.trial ? ' white' : ''}`} onClick={subscribe} disabled={busy || !!current}>
-        {busy && <span className="spinner dark" />}{plan.trial ? `Start free trial · ₹0` : `Subscribe to ${plan.name} · ${inr(price)}/${yearly ? 'year' : 'month'}`}
-      </button>
-      <p className="pw-fine">{plan.trial ? `${plan.monthlyCredits} credits for ${plan.trialDays} days, then choose a plan to keep creating events.` : `${yearly ? 'Renews yearly' : 'Renews monthly'} · ${plan.monthlyCredits.toLocaleString('en-IN')} credits every month · cancel anytime`}</p>
 
       {checkout && <Checkout {...checkout} onClose={() => setCheckout(null)} onActivated={(r) => { setCheckout(null); notify(`${r.subscription.plan} plan activated`); onActivated(r); }} />}
       {sim && (
