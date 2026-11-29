@@ -3506,3 +3506,31 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   .ck-agree { text-align: center; padding: 6px 16px 20px; }
 }
 :root[data-theme="dark"] .ck-btn { background: #1a1a1a; color: #fff; }
+/* Checkout: fixed (no inner scroll) on desktop, 2px corners, green gradient Subscribe */
+.ck, .ck-pay, .ck-box, .ck-field.ro, .ck-input, .ck-methods button, .ck-btn { border-radius: 2px !important; }
+.ck-btn { background: linear-gradient(90deg, #0f4a30 0%, #1d6141 45%, #2e9f68 100%) !important; color: #fff !important; border: 0; }
+.ck-btn:hover:not([disabled]) { filter: brightness(1.06); background: linear-gradient(90deg, #0f4a30 0%, #1d6141 45%, #2e9f68 100%) !important; }
+@media (min-width: 821px) {
+  .ck-scrim { place-items: center; }
+  .ck { overflow: hidden !important; max-height: none; }
+  .ck-top { position: static; padding: 14px 26px; }
+  .ck-body { padding: 18px 32px 6px 48px; gap: 30px; align-items: start; }
+  .ck-sum { padding-top: 24px; }
+  .ck-amt { font-size: 36px; margin-bottom: 10px; }
+  .ck-line { padding: 11px 0; }
+  .ck-line.sub, .ck-line.tot { padding-top: 14px; }
+  .ck-pay { padding: 20px 26px 14px; gap: 10px; }
+  .ck-pay h3 { font-size: 20px; }
+  .ck-pay h4 { margin-top: 4px; }
+  .ck-field.ro { height: 46px; }
+  .ck-box { padding: 12px; gap: 8px; }
+  .ck-methods { gap: 5px; }
+  .ck-methods button { padding: 7px 12px; }
+  .ck-input { height: 40px; }
+  .ck-hint { padding-top: 0; font-size: 13.5px; }
+  .ck-fine { margin-top: 2px; font-size: 13.5px; }
+  .ck-btn { height: 50px; }
+  .ck-agree { padding: 4px 32px 14px; }
+}
+@media (min-width: 821px) and (max-height: 820px) { .ck { zoom: .9; } }
+@media (min-width: 821px) and (max-height: 700px) { .ck { zoom: .8; } }
