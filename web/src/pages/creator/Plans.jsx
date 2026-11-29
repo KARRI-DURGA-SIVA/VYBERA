@@ -113,7 +113,6 @@ export default function PlanWall({ plans, trial, trialAvailable, onActivated, cu
               {p.popular && <div className="pu-banner">Most popular · {p.monthlyCredits.toLocaleString('en-IN')} credits every month</div>}
               <div className="pu-in">
                 <div className="pu-name">{p.name}</div>
-                <h3>{f.head}</h3>
                 <p className="pu-sub">{f.sub}</p>
                 <div className="pu-price"><sup>₹</sup>{amt.toLocaleString('en-IN')}<span>/ {yearly ? 'year' : 'month'}</span></div>
                 <p className="pu-price-sub">{yearly ? `≈ ${inr(Math.round(p.annualPrice / 12))}/month · save ${inr(p.annualSaving)}` : `${inr(p.monthlyPrice * 12)} a year if paid monthly`}</p>
