@@ -3609,3 +3609,8 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 @media (min-width: 901px) { .oh .cr-main:has(.pu-grid) { max-width: 1480px !important; } .pw:not(.pw-done):has(.pu-grid) { max-width: 1440px; } }
 @media (max-width: 1200px) { .pu-grid { gap: 22px; } }
 @media (max-width: 680px) { .pu-grid { gap: 18px; } }
+/* Plans page: no heading — toggle and cards start at the top */
+.pw:not(.pw-done) { padding-top: 4px; }
+.pw:not(.pw-done) .pw-head .pw-toggle { margin-top: 0; }
+.pw:not(.pw-done) .pu-trial { margin-top: 22px; }
+.pw:not(.pw-done) .pu-grid { margin-top: 24px; }

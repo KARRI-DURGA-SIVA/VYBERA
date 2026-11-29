@@ -90,8 +90,6 @@ export default function PlanWall({ plans, trial, trialAvailable, onActivated, cu
   return (
     <div className="pw">
       <div className="pw-head">
-        <h1>BEE-OAK for organizers</h1>
-        <p>Start free, then pick the plan that fits your events.</p>
         <div className="pw-toggle" role="radiogroup" aria-label="Billing period">
           <button type="button" role="radio" aria-checked={!yearly} className={!yearly ? 'on' : ''} onClick={() => setPeriod('monthly')}>Monthly</button>
           <button type="button" role="radio" aria-checked={yearly} className={yearly ? 'on' : ''} onClick={() => setPeriod('yearly')}>Yearly</button>
