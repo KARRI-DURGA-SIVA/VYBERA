@@ -3448,3 +3448,61 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .pt-cards.two .pt-go { display: flex; align-items: center; justify-content: center; gap: 8px; height: 46px; margin-top: 10px; border-radius: 12px; background: #1d6141; color: #fff; font-size: 15px; transition: background .2s, gap .2s; }
 .pt-cards.two .pt-card:hover .pt-go { background: #17533a; gap: 12px; }
 @media (max-width: 720px) { .pt-cards.two { grid-template-columns: 1fr; } .pt-cards.two .pt-card { padding: 22px; } }
+
+/* ── Checkout v2 (clean, Stripe-style layout) ── */
+.ck { max-width: 1160px; border-radius: 18px; background: #fff; color: #1a1a1a; }
+.ck-top { position: sticky; background: #fff; color: #1a1a1a; border-bottom: 1px solid #e8e8e6; padding: 18px 28px; }
+.ck-logo { width: 30px; height: 30px; border-radius: 50%; background: #eef4f0; }
+.ck-logo img { width: 22px; height: 18px; }
+.ck-top b { font-size: 19px; font-weight: 600; }
+.ck-x { border: 0; background: none; color: #555; width: 36px; height: 36px; }
+.ck-x:hover { background: #f3f3f1; }
+.ck-body { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 36px; padding: 28px 40px 10px 56px; }
+.ck-sum { padding: 40px 0 0; }
+.ck-sum > small { font-size: 17px; color: #555; }
+.ck-amt { margin: 4px 0 18px; font-size: 40px; font-weight: 700; letter-spacing: -.02em; color: #1a1a1a; }
+.ck-amt span { color: #555; font-size: 14px; }
+.ck-line { padding: 16px 0; border-top: 0; font-size: 15.5px; color: #1a1a1a; }
+.ck-line b { font-weight: 500; }
+.ck-line small { font-size: 13px; color: #777; }
+.ck-line.sub { border-top: 1px solid #e8e8e6; font-weight: 400; padding-top: 22px; }
+.ck-line.gst { color: #333; }
+.ck-line.gst span:last-child { color: #888; }
+.ck-line.tot { border-top: 1px solid #e8e8e6; font-size: 16px; font-weight: 500; padding-top: 22px; }
+.ck-line.tot b { font-size: 17px; font-weight: 600; }
+.ck-pay { padding: 30px 36px 22px; border-radius: 14px; border: 1px solid #e8e8e6; background: #fff; gap: 16px; }
+.ck-pay h3 { font-size: 22px; font-weight: 500; color: #1a1a1a; }
+.ck-field.ro { height: 56px; border-radius: 6px; background: #f6f6f5; border-color: #e3e3e1; grid-template-columns: 120px minmax(0, 1fr); }
+.ck-field.ro span { color: #555; }
+.ck-field.ro b { font-weight: 400; color: #1a1a1a; }
+.ck-pay h4 { font-size: 17px; font-weight: 500; margin-top: 12px; }
+.ck-box { display: grid; gap: 12px; padding: 18px; border: 1px solid #e3e3e1; border-radius: 6px; }
+.ck-methods { gap: 6px; }
+.ck-methods button { padding: 10px 12px; border-radius: 6px; border: 1px solid #ececea; background: #fff; }
+.ck-methods button.on { border-color: #1a1a1a; background: #fafaf9; }
+.ck-methods button.on i { border-color: #1a1a1a; background: radial-gradient(circle, #1a1a1a 45%, transparent 50%); }
+.ck-methods button > svg { color: #444; }
+.ck-methods small { color: #888; }
+.ck-lbl { font-size: 14.5px; color: #444; margin-top: 4px; }
+.ck-input { height: 44px; padding: 0 12px; border-radius: 6px; border: 1px solid #d9d9d6; font-size: 16px; color: #1a1a1a; outline: 0; }
+.ck-input:focus { border-color: #1a1a1a; box-shadow: 0 0 0 3px rgba(0, 0, 0, .06); }
+.ck-hint { align-items: flex-start; gap: 14px; font-size: 14.5px; color: #666; line-height: 1.5; padding-top: 4px; }
+.ck-hint svg { color: #333; margin-top: 2px; }
+.ck-fine { margin-top: 10px; font-size: 14.5px; color: #555; }
+.ck-btn { height: 56px; border-radius: 6px; background: #1a1a1a; box-shadow: none; font-size: 17px; font-weight: 500; }
+.ck-btn:hover:not([disabled]) { background: #000; }
+.ck-pow { display: flex; align-items: center; justify-content: center; gap: 12px; font-size: 14px; color: #666; }
+.ck-pow b { color: #1a1a1a; }
+.ck-pow i { width: 1px; height: 18px; background: #ddd; }
+.ck-agree { text-align: right; padding: 8px 40px 22px; font-size: 14px; color: #555; }
+.ck-agree span { color: #1d6fdb; }
+.ck-appbtns button { border-radius: 6px; }
+@media (max-width: 820px) {
+  .ck-top { background: #fff; }
+  .ck-body { grid-template-columns: 1fr; padding: 18px 16px 8px; }
+  .ck-sum { padding-top: 6px; }
+  .ck-pay { padding: 20px 16px; }
+  .ck-field.ro { grid-template-columns: 70px minmax(0, 1fr); }
+  .ck-agree { text-align: center; padding: 6px 16px 20px; }
+}
+:root[data-theme="dark"] .ck-btn { background: #1a1a1a; color: #fff; }

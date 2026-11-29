@@ -180,8 +180,8 @@ function Checkout({ amount, plan, period, onClose, onActivated }) {
             <div className="ck-line"><span><b>{label}</b><small>{yearly ? 'Billed once for 12 months' : 'Billed monthly'}</small></span><b>{inr(amount)}</b></div>
             <div className="ck-line"><span><b>{plan.monthlyCredits.toLocaleString('en-IN')} ticket credits / month</b><small>1 credit = 1 digital ticket · check-ins free</small></span><b>Included</b></div>
             <div className="ck-line sub"><span>Subtotal</span><b>{inr(amount)}</b></div>
+            <div className="ck-line gst"><span>GST (18% inclusive)</span><span>{'₹' + (amount - amount / 1.18).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span></div>
             <div className="ck-line tot"><span>Total due today</span><b>{inr(amount)}</b></div>
-            <p className="ck-tax">Prices are inclusive of applicable taxes.</p>
           </section>
           <section className="ck-pay">
             {stage === 'qr' ? (
@@ -200,24 +200,30 @@ function Checkout({ amount, plan, period, onClose, onActivated }) {
               <div className="ck-qr"><h3>Test payment gateway</h3><p>This local server simulates PayU — no real money moves.</p><button type="button" className="ck-btn" onClick={() => simulate('success')} disabled={busy}>{busy && <span className="spinner" />}Pay {inr(amount)}</button><button type="button" className="ck-link" onClick={() => simulate('fail')} disabled={busy}>Simulate failed payment</button></div>
             ) : (
               <>
-                <h3>Pay securely</h3>
+                <h3>{method === 'card' ? 'Pay with card or bank' : 'Pay with UPI'}</h3>
                 <div className="ck-field ro"><span>Email</span><b>{creator?.email || '—'}</b></div>
-                <div className="ck-field"><label htmlFor="ck-name">Name</label><input id="ck-name" value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" /></div>
                 <h4>Payment method</h4>
+                <div className="ck-box">
                 <div className="ck-methods" role="radiogroup" aria-label="Payment method">
                   {[['qr', 'qr', 'UPI · scan QR', 'Scan with any UPI app'], ['app', 'phone', 'UPI apps', 'Google Pay, PhonePe, Paytm'], ['card', 'card', 'Card / Net banking', 'Secure PayU checkout']].map(([k, ic, t, d]) => (
                     <button key={k} type="button" role="radio" aria-checked={method === k} className={method === k ? 'on' : ''} onClick={() => setMethod(k)}><Icon name={ic} size={20} /><span><b>{t}</b><small>{d}</small></span><i /></button>
                   ))}
                 </div>
                 {method === 'app' && <div className="ck-appbtns">{UPI_APPS.map((a) => <button key={a.key} type="button" disabled={busy || !name.trim()} onClick={() => pay(a)}><i style={{ background: a.color }}><img src={a.icon} alt="" /></i>{a.name}</button>)}</div>}
-                {method === 'qr' && <p className="ck-hint"><Icon name="qr" size={18} /> You’ll be shown a QR code to scan with your preferred UPI app.</p>}
+                <label className="ck-lbl" htmlFor="ck-name">Name</label>
+                <input id="ck-name" className="ck-input" value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" />
+                {method === 'qr' && <p className="ck-hint"><Icon name="scan" size={22} /> You will be shown a QR code to scan with your preferred payment app.</p>}
+                {method === 'card' && <p className="ck-hint"><Icon name="card" size={20} /> You’ll continue to PayU’s secure page to pay by card, net banking or wallet.</p>}
+                </div>
                 {err && <div className="alert err"><Icon name="info" />{err}</div>}
-                {method !== 'app' && <button type="button" className="ck-btn" onClick={() => pay()} disabled={busy || !name.trim()}>{busy && <span className="spinner" />}Subscribe · {inr(amount)}</button>}
-                <p className="ck-fine">By subscribing, you authorise BEE-OAK to charge you {inr(amount)} {yearly ? 'per year' : 'per month'} for the {plan.name} plan. Payments secured by <b>PayU</b>.</p>
+                <p className="ck-fine">By subscribing, you authorize BEE-OAK to charge you according to the terms until you cancel.</p>
+                {method !== 'app' && <button type="button" className="ck-btn" onClick={() => pay()} disabled={busy || !name.trim()}>{busy && <span className="spinner" />}Subscribe</button>}
+                <p className="ck-pow">Powered by <b>PayU</b><i /> <span>Terms</span> <span>Privacy</span></p>
               </>
             )}
           </section>
         </div>
+        <p className="ck-agree">Subscribe and agree to the <span>Subscription Policy</span> and <span>Terms of Service</span></p>
       </div>
     </div>,
     document.body,
