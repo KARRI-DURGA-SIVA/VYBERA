@@ -12,7 +12,7 @@ import OppManage from './pages/creator/OppManage';
 import UpgradePlan from './pages/creator/UpgradePlan';
 import { PaymentReturn, StaffDashboard, StaffHome, StaffJoin, StaffLayout } from './pages/staff/StaffPages';
 import { AdminBookings, AdminCreators, AdminEvents, AdminLayout, AdminLogin, AdminOverview, AdminPayments, AdminUsers } from './pages/admin/AdminPages';
-import { adminLogin, adminSession } from './lib/admin';
+import { adminLogin } from './lib/admin';
 
 // BEE-OAK Partners: a separate site for creators and staff only (no public pages).
 
@@ -32,31 +32,27 @@ function PortalShell({ children }) {
 }
 
 function PortalHome() {
+  const cards = [
+    { to: '/creator', icon: 'spark', title: 'Creator', tag: 'Organizers', text: 'Publish events, sell tickets, track revenue and scan guests in at the gate.', points: ['Create & publish events', 'Plans, credits & payouts', 'Staff & QR check-in'], cta: 'Continue as creator' },
+    { to: staffSession.token() ? '/staff' : '/staff/login', icon: 'users', title: 'Staff', tag: 'Opportunity events', text: 'Buy tickets from your organizer, sell to customers and grow your own team.', points: ['Buy & sell tickets', 'Share links & QR codes', 'Track your team'], cta: 'Continue as staff' },
+  ];
   return (
     <PortalShell>
       <div className="pt-hero">
-        <h1>Partner sign in</h1>
+        <span className="pt-kicker">BEE-OAK Partners</span>
+        <h1>Sign in to your workspace</h1>
         <p>Choose how you work with BEE-OAK.</p>
       </div>
-      <div className="pt-cards">
-        <Link to="/creator" className="pt-card">
-          <span className="pt-ic"><Icon name="spark" size={26} /></span>
-          <b>Creator</b>
-          <small>Publish events, track sales and revenue, manage staff and scan tickets at the gate.</small>
-          <span className="pt-go">Creator sign in <Icon name="chevR" size={16} /></span>
-        </Link>
-        <Link to={staffSession.token() ? '/staff' : '/staff/login'} className="pt-card">
-          <span className="pt-ic"><Icon name="users" size={26} /></span>
-          <b>Staff</b>
-          <small>Opportunity event staff: buy tickets from the organizer, sell to customers and grow your team.</small>
-          <span className="pt-go">Staff sign in <Icon name="chevR" size={16} /></span>
-        </Link>
-        <Link to={adminSession.token() ? '/admin' : '/admin/login'} className="pt-card">
-          <span className="pt-ic"><Icon name="shield" size={26} /></span>
-          <b>Admin</b>
-          <small>BEE-OAK administrators: review creator KYC, manage events and users, track bookings and payments.</small>
-          <span className="pt-go">Admin sign in <Icon name="chevR" size={16} /></span>
-        </Link>
+      <div className="pt-cards two">
+        {cards.map((c) => (
+          <Link key={c.title} to={c.to} className="pt-card">
+            <span className="pt-card-top"><span className="pt-ic"><Icon name={c.icon} size={24} /></span><em>{c.tag}</em></span>
+            <b>{c.title}</b>
+            <small>{c.text}</small>
+            <ul>{c.points.map((t) => <li key={t}><Icon name="check" size={15} />{t}</li>)}</ul>
+            <span className="pt-go">{c.cta} <Icon name="arrowR" size={16} /></span>
+          </Link>
+        ))}
       </div>
     </PortalShell>
   );
