@@ -117,15 +117,16 @@ export default function PlanWall({ plans, trial, trialAvailable, onActivated, cu
                 <div className="pu-name">{p.name}</div>
                 <h3>{f.head}</h3>
                 <p className="pu-sub">{f.sub}</p>
-                {mine ? <button type="button" className="pu-btn ghost" disabled>Your current plan</button>
-                  : <button type="button" className="pu-btn" onClick={() => subscribe(p)} disabled={busy || !!current}><Icon name="spark" size={16} /> {current ? 'Available after current plan' : `Upgrade to ${p.name}`}</button>}
                 <div className="pu-price"><sup>₹</sup>{amt.toLocaleString('en-IN')}<span>/ {yearly ? 'year' : 'month'}</span></div>
                 <p className="pu-price-sub">{yearly ? `≈ ${inr(Math.round(p.annualPrice / 12))}/month · save ${inr(p.annualSaving)}` : `${inr(p.monthlyPrice * 12)} a year if paid monthly`}</p>
                 <div className="pu-credit"><Icon name="ticket" size={18} /><span><b>{p.monthlyCredits.toLocaleString('en-IN')} ticket credits</b> / month</span></div>
                 <ul className="pu-list">
                   {f.items.map(([ic, t, d]) => <li key={t}><Icon name={ic} size={19} /><span><b>{t}</b>{d && <small>{d}</small>}</span></li>)}
                 </ul>
-                <p className="pu-foot">1 credit = 1 digital ticket · check-ins are free</p>
+                <div className="pu-bottom">
+                  {mine ? <button type="button" className="pu-btn ghost" disabled>Your current plan</button>
+                  : <button type="button" className="pu-btn" onClick={() => subscribe(p)} disabled={busy || !!current}><Icon name="spark" size={16} /> {current ? 'Available after current plan' : `Upgrade to ${p.name}`}</button>}
+                </div>
               </div>
             </article>
           );
