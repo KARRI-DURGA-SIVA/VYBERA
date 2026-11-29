@@ -125,7 +125,7 @@ export default function PlanWall({ plans, trial, trialAvailable, onActivated, cu
                 </ul>
                 <div className="pu-bottom">
                   {mine ? <button type="button" className="pu-btn ghost" disabled>Your current plan</button>
-                  : <button type="button" className="pu-btn" onClick={() => subscribe(p)} disabled={busy || !!current}><Icon name="spark" size={16} /> {current ? 'Available after current plan' : `Upgrade to ${p.name}`}</button>}
+                  : <button type="button" className="pu-btn" onClick={() => subscribe(p)} disabled={busy || !!current}>{current ? 'Available after current plan' : `Upgrade to ${p.name}`}</button>}
                 </div>
               </div>
             </article>
