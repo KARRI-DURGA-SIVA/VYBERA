@@ -3647,3 +3647,24 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   .bk2-paymode .bk2-consent { color: #555; }
   .bk2-paymode .alert { border-radius: 2px; }
 }
+
+/* Payment page: plain back arrow, bank list, in-page UPI QR */
+.bk2-back { background: none !important; border: 0 !important; box-shadow: none !important; width: 36px !important; height: 36px !important; border-radius: 0 !important; color: #1a1a1a; }
+.bk2-back:hover { opacity: .7; }
+.bk2-banks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.bk2-banks button { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 2px; border: 1px solid #d9d9d6; background: #fff; color: #1a1a1a; font-size: 14px; text-align: left; }
+.bk2-banks button span { flex: 1; }
+.bk2-banks button:hover:not([disabled]) { border-color: #1a1a1a; }
+.bk2-banks button svg { color: #555; flex: none; }
+.qr-pay { position: relative; max-width: 460px; display: grid; justify-items: center; gap: 12px; text-align: center; padding: 34px 28px 28px; border-radius: 2px; }
+.qr-pay h2 { font-size: 22px; font-weight: 500; }
+.qr-pay p { font-size: 14.5px; color: #555; max-width: 360px; }
+.qr-x { position: absolute; top: 12px; right: 12px; width: 36px; height: 36px; border: 0; background: none; display: grid; place-items: center; color: #333; }
+.qr-pay-box { padding: 14px; border: 1px solid #e3e3e1; border-radius: 12px; background: #fff; }
+.qr-pay-box img { width: 210px; height: 210px; display: block; }
+.qr-pay-wait { display: inline-flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 600; color: #1d6141; }
+.qr-pay small { font-size: 13.5px; color: #444; }
+.qr-pay-apps { display: flex; gap: 8px; }
+.qr-pay-apps i { width: 32px; height: 32px; border-radius: 8px; display: grid; place-items: center; }
+.qr-pay-apps img { width: 18px; height: 18px; filter: brightness(0) invert(1); }
+@media (max-width: 600px) { .bk2-banks { grid-template-columns: 1fr; } }

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import QRCode from 'qrcode';
 import { Link, Navigate, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import Icon from '../components/Icon';
 import { Poster } from '../components/EventCard';
@@ -54,7 +55,7 @@ export function Summary({ ev, tier, qty, staff, children }) {
 
 const METHODS = [
   { key: 'upi', label: 'Pay by any UPI app', ic: 'qr', title: 'Pay by any UPI app', items: [['qr', 'Scan QR or pay with UPI ID', 'GPay, PhonePe, Paytm, BHIM and all UPI apps']] },
-  { key: 'card', label: 'Debit / Credit card', ic: 'card', title: 'Debit / Credit card', items: [['card', 'Visa, Mastercard, RuPay, Amex', 'Card details are entered securely on PayU']] },
+  { key: 'card', label: 'Debit / Credit card', ic: 'card', title: 'Debit / Credit card', items: [['card', 'Visa, Mastercard, RuPay, Amex', 'Card details are entered on a secure, encrypted page']] },
   { key: 'nb', label: 'Net banking', ic: 'globe', title: 'Net banking', items: [['globe', 'All major Indian banks', 'SBI, HDFC, ICICI, Axis, Kotak and more']] },
   { key: 'wallet', label: 'Mobile wallets', ic: 'phone', title: 'Mobile wallets', items: [['phone', 'Paytm, PhonePe, Amazon Pay', 'Pay from your wallet balance']] },
 ];
@@ -63,6 +64,7 @@ const UPI_APPS = [
   { key: 'paytm', name: 'Paytm', icon: '/pay/paytm.svg', color: '#00baf2', pkg: 'net.one97.paytm' },
   { key: 'gpay', name: 'Google Pay', icon: '/pay/googlepay.svg', color: '#1a73e8', pkg: 'com.google.android.apps.nbu.paisa.user' },
 ];
+const BANKS = [['SBIB', 'State Bank of India'], ['HDFB', 'HDFC Bank'], ['ICIB', 'ICICI Bank'], ['AXIB', 'Axis Bank'], ['162B', 'Kotak Mahindra Bank'], ['PNBB', 'Punjab National Bank'], ['BOIB', 'Bank of India'], ['CABB', 'Canara Bank'], ['UBIB', 'Union Bank of India'], ['YESB', 'Yes Bank'], ['IDBB', 'IDBI Bank'], ['INDB', 'Indian Bank']];
 const initials = (n) => String(n || '?').split(/\s+/).map((p) => p[0]).slice(0, 2).join('').toUpperCase();
 
 // "✎ 1 Ticket" button that turns into an in-place − n + stepper (min → max the buyer may take).
@@ -110,6 +112,7 @@ export default function Booking({ mode = 'select' }) {
   const [upiOpen, setUpiOpen] = useState(false);
   const [upiApp, setUpiApp] = useState(null);
   const [payNote, setPayNote] = useState('');
+  const [qrPay, setQrPay] = useState(null);
   const [errors, setErrors] = useState({});
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState('');
@@ -174,7 +177,7 @@ export default function Booking({ mode = 'select' }) {
 
   const done = (booking, msg) => { storage.del(DRAFT_KEY); notify(msg); nav(`/confirmation/${encodeURIComponent(booking.id)}`, { state: { booking } }); };
 
-  const pay = async (app = null) => {
+  const pay = async (app = null, opts = {}) => {
     setFailure('');
     if (!user) { nav('/login', { state: { from: loc.pathname + loc.search } }); return; }
     if (!validate()) return;
@@ -185,7 +188,17 @@ export default function Booking({ mode = 'select' }) {
         const hold = await startBooking({ eventId: ev.id, tierName: tier.name, qty: q, staffCode: isOpp && staff ? staff.staffCode : undefined, buyer: b });
         if (hold.booking) { done(hold.booking, 'Your free pass is confirmed'); return; }
         const viaApp = !!(app?.pkg && canPayUpiNative());
-        const p = await startPayment(hold.bookingId, session.token(), appUrl('/payment/return'), { intent: viaApp });
+        const wantQr = !!opts.qr && !viaApp;
+        const p = await startPayment(hold.bookingId, session.token(), appUrl('/payment/return'), { intent: viaApp || wantQr, bankcode: opts.bankcode });
+        if (p.mode === 'intent' && wantQr) {
+          // Desktop UPI: show the payment QR on our own page, then confirm and issue the ticket.
+          setQrPay({ src: await QRCode.toDataURL(p.intentUrl, { width: 260, margin: 1, color: { dark: '#0b2a1c', light: '#ffffff' } }), amount: hold.total });
+          const st = await waitForPayment(hold.bookingId, session.token(), { tries: 100, every: 3000 });
+          setQrPay(null);
+          if (st === 'success') { const r = await confirmBooking(hold.bookingId); done(r.booking, 'Payment successful — enjoy the show!'); return; }
+          setFailure(st === 'failed' ? 'Payment failed or was cancelled. No money was taken — you can try again.' : 'We haven’t received the payment yet. If money was debited, your ticket will appear in My Bookings shortly.');
+          setBusy(false); return;
+        }
         if (p.mode === 'simulator') { setSim({ id: hold.bookingId, amount: hold.total }); setBusy(false); return; }
         if (p.mode === 'intent') {
           // Open PhonePe / GPay / Paytm directly, then confirm with PayU and issue the QR ticket.
@@ -232,7 +245,6 @@ export default function Booking({ mode = 'select' }) {
             <b className="d-only">{ev.name}{ev.category ? ` (${ev.category})` : ''}</b>
             <small>{[ev.venue, cityOf(ev)].filter(Boolean).join(', ')} | {fmtDate(ev.date, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}{ev.time ? ` | ${ev.time}` : ''}</small>
           </div>
-          {isPay && <span className="bk2-secure"><Icon name="lock" size={15} /> Secure checkout</span>}
         </div>
       </div>
 
@@ -328,7 +340,7 @@ export default function Booking({ mode = 'select' }) {
               <div className="m-pay-note">
                 <b>Note</b>
                 <ol><li>Tickets once booked can’t be exchanged or refunded unless the event is cancelled.</li><li>Carry a valid photo ID. Your QR ticket appears instantly in My Bookings.</li></ol>
-                <span><Icon name="shield" size={14} /> {IS_SANDBOX ? 'Sandbox mode: payment is simulated.' : 'Payments secured by PayU · 256-bit encryption'}</span>
+                <span><Icon name="shield" size={14} /> {IS_SANDBOX ? 'Sandbox mode: payment is simulated.' : 'Secure payments · 256-bit encryption'}</span>
               </div>
             </div>
           )}
@@ -345,14 +357,20 @@ export default function Booking({ mode = 'select' }) {
                 </div>
                 <div className="bk2-pay-body">
                   <h4>{pm.title}</h4>
-                  {pm.items.map(([ic, t, d]) => (
-                    <button key={t} type="button" className="bk2-pay-opt" onClick={() => pay()} disabled={busy || !tier}>
+                  {method === 'nb' ? (
+                    <div className="bk2-banks">
+                      {BANKS.map(([code, name]) => (
+                        <button key={code} type="button" onClick={() => pay(null, { bankcode: code })} disabled={busy || !tier}><Icon name="globe" size={18} /><span>{name}</span><Icon name="chevR" size={16} /></button>
+                      ))}
+                    </div>
+                  ) : pm.items.map(([ic, t, d]) => (
+                    <button key={t} type="button" className="bk2-pay-opt" onClick={() => pay(null, { qr: method === 'upi' })} disabled={busy || !tier}>
                       <Icon name={ic} size={24} />
                       <span><b>{t}</b><small>{d}</small></span>
                       <Icon name="chevR" size={18} />
                     </button>
                   ))}
-                  <p className="bk2-pay-note"><Icon name="shield" size={14} /> {IS_SANDBOX ? 'Sandbox mode: payment is simulated.' : 'Payments secured by PayU · 256-bit encryption'}</p>
+                  <p className="bk2-pay-note"><Icon name="shield" size={14} /> {IS_SANDBOX ? 'Sandbox mode: payment is simulated.' : 'Secure payments · 256-bit encryption'}</p>
                   <p className="bk2-pay-note">Tickets can’t be exchanged or refunded unless the event is cancelled. Carry a valid photo ID.</p>
                 </div>
               </div>
@@ -412,7 +430,7 @@ export default function Booking({ mode = 'select' }) {
             <div className="bk2-tot"><span className="m-tot-l">{isPay ? 'Amount payable' : 'Total'}</span><b>{free ? 'Free' : fmtINR(totals.total)}</b></div>
             {failure && <div className="alert err"><Icon name="info" />{failure}</div>}
             <p className="bk2-consent">By proceeding, I consent to complete this transaction.</p>
-            <button className="btn btn-primary btn-lg btn-block" onClick={() => (isPay ? pay() : proceed())} disabled={busy || !tier || staffPending}>
+            <button className="btn btn-primary btn-lg btn-block" onClick={() => (!isPay ? proceed() : method === 'nb' ? notify('Choose your bank to continue', 'err') : pay(null, { qr: method === 'upi' }))} disabled={busy || !tier || staffPending}>
               {busy ? <><span className="spinner" /> Processing…</> : staffPending ? 'Loading…' : !user ? 'Sign in to book' : !tier ? 'Select a ticket' : free ? 'Confirm free booking' : isPay ? `Pay ${fmtINR(totals.total)}` : `Proceed to pay ${fmtINR(totals.total)}`}
             </button>
             {isPay && <Link to={`/event/${encodeURIComponent(ev.id)}/book${staff ? `?staff=${encodeURIComponent(staff.staffCode)}` : ''}`} className="bk2-change">← Change tickets</Link>}
@@ -420,6 +438,19 @@ export default function Booking({ mode = 'select' }) {
         </aside>
       </div>
 
+      {qrPay && (
+        <div className="modal-scrim">
+          <div className="modal qr-pay" role="dialog" aria-modal="true" aria-label="Scan to pay">
+            <button type="button" className="qr-x" onClick={() => { setQrPay(null); setBusy(false); }} aria-label="Close"><Icon name="x" size={20} /></button>
+            <h2>Authorize payment with your app</h2>
+            <p>Scan this QR code using your preferred UPI app and follow the instructions to pay {fmtINR(qrPay.amount)}.</p>
+            <span className="qr-pay-box"><img src={qrPay.src} alt="UPI payment QR code" /></span>
+            <span className="qr-pay-wait"><span className="spinner dark" /> Waiting for payment…</span>
+            <small>UPI is supported in multiple apps</small>
+            <span className="qr-pay-apps">{UPI_APPS.map((a) => <i key={a.key} style={{ background: a.color }}><img src={a.icon} alt="" /></i>)}</span>
+          </div>
+        </div>
+      )}
       {sim && (
         <div className="modal-scrim">
           <div className="modal" role="dialog" aria-modal="true" aria-label="Test payment" style={{ maxWidth: 460, textAlign: 'center' }}>
