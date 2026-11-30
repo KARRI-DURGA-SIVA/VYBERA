@@ -3732,3 +3732,5 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .ac-grid .ac-main:not(form) { background: transparent !important; border: 0 !important; box-shadow: none !important; padding: 6px 4px 20px !important; border-radius: 0; }
 .ac-grid .ac-main:not(form) .creator-tab { background: transparent; border: 0; box-shadow: none; padding: 0; }
 .ac-grid .ac-main:not(form) .creator-feats, .ac-grid .ac-main:not(form) .creator-feats > div { background: transparent; }
+.etk-page .page-head { text-align: center; }
+.etk-page .page-head h1 { margin-left: auto; margin-right: auto; }
