@@ -6,7 +6,7 @@ import { useCreator } from '../../lib/creatorStore';
 import { IS_SANDBOX } from '../../lib/api';
 import { PageLoader } from '../Details';
 import CreatorAuth from './CreatorAuth';
-import { IS_PORTAL } from '../../lib/env';
+import { IS_PORTAL, STAFF_LOGIN } from '../../lib/env';
 import { creatorSession, myEvents, planStatus } from '../../lib/creator';
 
 const GROUPS = [
@@ -61,7 +61,7 @@ export default function CreatorLayout() {
           <Link to={IS_PORTAL ? '/' : '/creator'} className="oh-brand"><b>BEE-OAK</b><small>Organizer hub</small></Link>
           {IS_SANDBOX && <span className="sandbox-pill" title="Publishing, staff, finance PIN and check-ins are simulated. The production database is not touched.">Sandbox</span>}
           <div className="cr-top-right">
-            {!creator && <Link to="/" className="btn btn-ghost btn-sm"><Icon name="chevL" size={14} /> {IS_PORTAL ? 'Partner portal' : 'Back to BEE-OAK'}</Link>}
+            {!creator && <Link to={STAFF_LOGIN} className="btn btn-ghost btn-sm"><Icon name="users" size={14} /> Staff login</Link>}
             {creator && (
               <>
                 <button type="button" className="oh-bell" aria-label="Notifications" onClick={() => notify(cr && cr.allocated && pct >= 80 ? `You’ve used ${pct}% of your ticket credits` : 'You’re all caught up')}><Icon name="bell" size={22} />{cr && cr.allocated > 0 && pct >= 80 && <i />}</button>
