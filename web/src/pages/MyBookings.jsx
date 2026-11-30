@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import Icon from '../components/Icon';
 import Ticket from '../components/Ticket';
 import { Poster } from '../components/EventCard';
@@ -76,11 +76,13 @@ export default function MyBookings() {
 export function BookingDetail() {
   const { id } = useParams();
   const [b, err] = useBooking(id);
+  const nav = useNavigate();
   if (b === undefined) return <PageLoader />;
   if (!b) return <div className="wrap section"><div className="empty"><div className="ic"><Icon name="ticket" size={28} /></div><h3>Ticket not found</h3><p>{err}</p><Link to="/bookings" className="btn btn-primary">Back to bookings</Link></div></div>;
   return (
     <div className="wrap etk-page" style={{ maxWidth: 980 }}>
       <div className="page-head">
+        <button type="button" className="etk-close" aria-label="Back to bookings" onClick={() => (window.history.length > 1 ? nav(-1) : nav('/bookings'))}><Icon name="x" size={18} /></button>
         <h1 style={{ fontSize: 38 }}>Your ticket</h1>
       </div>
       <Ticket b={b} />

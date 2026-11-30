@@ -3734,3 +3734,6 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .ac-grid .ac-main:not(form) .creator-feats, .ac-grid .ac-main:not(form) .creator-feats > div { background: transparent; }
 .etk-page .page-head { text-align: center; }
 .etk-page .page-head h1 { margin-left: auto; margin-right: auto; }
+.etk-page .page-head { position: relative; }
+.etk-close { position: absolute; right: 0; top: 50%; transform: translateY(-50%); width: 38px; height: 38px; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; transition: background .2s, transform .2s; }
+.etk-close:hover { background: #e2f0e7; transform: translateY(-50%) rotate(90deg); }
