@@ -5,7 +5,7 @@ import Icon from '../components/Icon';
 import { useApp } from '../lib/store';
 import { ThemeSwitch } from '../lib/theme';
 import { IS_SANDBOX, storage } from '../lib/api';
-import { displayName, initials } from '../lib/utils';
+import { displayName } from '../lib/utils';
 import { useMyBookings } from './MyBookings';
 
 const PREFS_KEY = 'beeoak.web.prefs';
@@ -49,7 +49,6 @@ export default function Profile() {
           {tab === 'details' && (
             <form className="ac-main" onSubmit={save} key="details">
               <div className="ac-hero">
-                <span className="ac-av">{initials(user)}</span>
                 <div><h1>{displayName(user)}</h1><p>{user.city ? `${user.city} · ` : ''}{bookings ? `${bookings.length} booking${bookings.length === 1 ? '' : 's'}` : 'BEE-OAK member'}</p></div>
               </div>
               <h2 className="ac-h">Account details</h2>

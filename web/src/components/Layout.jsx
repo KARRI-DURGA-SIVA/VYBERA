@@ -154,7 +154,7 @@ function UserMenu() {
   }
   return (
     <div style={{ position: 'relative' }} ref={ref}>
-      <button className="profile-btn" onClick={() => (window.matchMedia('(max-width: 820px)').matches ? nav('/account') : setOpen((o) => !o))} aria-expanded={open} aria-label="Account menu" title={displayName(user)}>
+      <button className="profile-btn" onClick={() => nav(window.matchMedia('(max-width: 820px)').matches ? '/account' : '/profile')} aria-expanded={open} aria-label="Account menu" title={displayName(user)}>
         <ProfileGlyph />
       </button>
       {open && (
