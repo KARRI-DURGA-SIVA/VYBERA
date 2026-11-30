@@ -158,14 +158,13 @@ function UserMenu() {
         <ProfileGlyph />
       </button>
       {open && (
-        <div className="menu">
+        <div className="menu ac-drop">
           <div className="menu-who"><b>{displayName(user)}</b><small>{user.email}</small></div>
           <hr />
-          <Link to="/dashboard"><Icon name="grid" /> Dashboard</Link>
           <Link to="/bookings"><Icon name="ticket" /> My bookings</Link>
-          <Link to="/profile"><Icon name="user" /> Profile & settings</Link>
+          <Link to="/profile"><Icon name="user" /> My account</Link>
+          <Link to="/saved"><Icon name="heart" /> Saved events</Link>
           <Link to="/profile?tab=creator"><Icon name="spark" /> Creator mode</Link>
-          <Link to="/login?as=staff"><Icon name="users" /> Staff dashboard</Link>
           <Link to="/help"><Icon name="help" /> Help centre</Link>
           <hr />
           <DarkToggle />

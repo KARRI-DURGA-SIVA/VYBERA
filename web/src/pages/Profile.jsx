@@ -32,52 +32,47 @@ export default function Profile() {
   };
   const togglePref = (k) => { const n = { ...prefs, [k]: !prefs[k] }; setPrefs(n); storage.set(PREFS_KEY, n); };
 
+  const MENU = [['details', 'user', 'Profile'], ['bookings', 'ticket', 'My bookings', '/bookings'], ['saved', 'heart', 'Saved events', '/saved'], ['prefs', 'bell', 'Notifications'], ['security', 'lock', 'Privacy & security'], ['creator', 'spark', 'Creator mode'], ['help', 'help', 'Help centre', '/help']];
   return (
-    <div className="wrap">
-      <div className="page-head">
-        <div className="crumbs"><Link to="/dashboard">Dashboard</Link><span>/</span><span>Profile</span></div>
-        <h1>Profile & settings</h1>
-      </div>
-      <div className="profile-grid">
-        <aside className="panel profile-card">
-          <span className="avatar lg">{initials(user)}</span>
-          <h3>{displayName(user)}</h3>
-          <p className="muted" style={{ fontSize: 14 }}>{user.email}</p>
-          <div style={{ display: 'flex', justifyContent: 'center', gap: 28, marginTop: 18 }}>
-            <div><b style={{ fontSize: 22 }}>{bookings ? bookings.length : '–'}</b><div className="muted" style={{ fontSize: 12.5 }}>Bookings</div></div>
-            <div><b style={{ fontSize: 22 }}>{user.city || '—'}</b><div className="muted" style={{ fontSize: 12.5 }}>City</div></div>
-          </div>
-          <nav className="side-nav">
-            <button className={tab === 'details' ? 'on' : ''} onClick={() => setTab('details')}><Icon name="user" /> Personal details</button>
-            <button className={tab === 'prefs' ? 'on' : ''} onClick={() => setTab('prefs')}><Icon name="bell" /> Notifications</button>
-            <button className={tab === 'security' ? 'on' : ''} onClick={() => setTab('security')}><Icon name="lock" /> Security</button>
-            <button className={tab === 'creator' ? 'on' : ''} onClick={() => setTab('creator')}><Icon name="spark" /> Creator mode</button>
-            <Link to="/bookings"><Icon name="ticket" /> My bookings</Link>
-            <button onClick={() => setSignOutAsk(true)}><Icon name="logout" /> Sign out</button>
+    <div className="wrap ac">
+      <div className="ac-grid">
+        <aside className="ac-side">
+          <div className="ac-side-h"><b>My Account</b></div>
+          <nav>
+            {MENU.map(([k, ic, label, to]) => (to
+              ? <Link key={k} to={to}><Icon name={ic} size={20} /><span>{label}</span>{k === 'bookings' && bookings && <em>{bookings.length}</em>}</Link>
+              : <button key={k} type="button" className={tab === k ? 'on' : ''} onClick={() => setTab(k)}><Icon name={ic} size={20} /><span>{label}</span>{tab === k && <Icon name="chevR" size={16} />}</button>))}
           </nav>
+          <button type="button" className="ac-out" onClick={() => setSignOutAsk(true)}><Icon name="logout" size={20} /> Sign out</button>
         </aside>
         <div>
           {tab === 'details' && (
-            <form className="panel pd-form" onSubmit={save}>
-              <h3>Personal details</h3>
-              <p className="muted" style={{ fontSize: 14, marginTop: -6, marginBottom: 22 }}>This name appears on your tickets.</p>
-              <div className="form-grid">
-                <div className="field"><label htmlFor="p-fn">First name</label><input id="p-fn" className="input" value={form.firstName} onChange={(e) => setForm({ ...form, firstName: e.target.value })} /></div>
-                <div className="field"><label htmlFor="p-ln">Last name</label><input id="p-ln" className="input" value={form.lastName} onChange={(e) => setForm({ ...form, lastName: e.target.value })} /></div>
-                <div className="field"><label htmlFor="p-em">Email</label><input id="p-em" className="input" value={user.email || ''} readOnly /></div>
-                <div className="field"><label htmlFor="p-ph">Mobile</label><input id="p-ph" className="input" value={user.phone ? `+91 ${user.phone}` : '—'} readOnly /></div>
-                <div className="field full"><label htmlFor="p-city">City</label><input id="p-city" className="input" value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })} /></div>
+            <form className="ac-main" onSubmit={save} key="details">
+              <div className="ac-hero">
+                <span className="ac-av">{initials(user)}</span>
+                <div><h1>{displayName(user)}</h1><p>{user.city ? `${user.city} · ` : ''}{bookings ? `${bookings.length} booking${bookings.length === 1 ? '' : 's'}` : 'BEE-OAK member'}</p></div>
+              </div>
+              <h2 className="ac-h">Account details</h2>
+              <div className="ac-row">
+                <div className="ac-f"><label>Mobile number</label><div className="ac-ro">{user.phone ? `+91 - ${user.phone}` : 'Not added'}{user.phone && <Icon name="check" size={17} />}</div></div>
+                <div className="ac-f"><label>Email address</label><div className="ac-ro">{user.email || '—'}{user.email && <Icon name="check" size={17} />}</div></div>
+              </div>
+              <h2 className="ac-h">Personal details</h2>
+              <div className="ac-row">
+                <div className="ac-f"><label htmlFor="p-fn">First name <i>*</i></label><input id="p-fn" className="input" placeholder="Enter first name" value={form.firstName} onChange={(e) => setForm({ ...form, firstName: e.target.value })} /></div>
+                <div className="ac-f"><label htmlFor="p-ln">Last name</label><input id="p-ln" className="input" placeholder="Enter last name" value={form.lastName} onChange={(e) => setForm({ ...form, lastName: e.target.value })} /></div>
+                <div className="ac-f"><label htmlFor="p-city">City</label><input id="p-city" className="input" placeholder="Your city" value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })} /></div>
               </div>
               {err && <div className="alert err" style={{ marginTop: 18 }}><Icon name="info" />{err}</div>}
-              <div style={{ display: 'flex', gap: 12, marginTop: 24 }}>
+              <div className="ac-actions">
                 <button className="btn btn-primary" disabled={!dirty || busy}>{busy ? <span className="spinner" /> : null} Save changes</button>
-                <button type="button" className="btn btn-ghost" disabled={!dirty} onClick={() => setForm({ firstName: user.firstName || '', lastName: user.lastName || '', city: user.city || '' })}>Discard</button>
+                {dirty && <button type="button" className="btn btn-ghost" onClick={() => setForm({ firstName: user.firstName || '', lastName: user.lastName || '', city: user.city || '' })}>Discard</button>}
               </div>
-              <p className="muted" style={{ fontSize: 12.5, marginTop: 14 }}>Email and mobile are verified identifiers and can be changed from the BEE-OAK app or by contacting support.</p>
+              <p className="ac-note"><Icon name="info" size={16} /> Your name appears on your tickets. Email and mobile are verified and can be changed from the BEE-OAK app or by contacting support.</p>
             </form>
           )}
           {tab === 'prefs' && (
-            <div className="panel">
+            <div className="panel ac-main" key="prefs">
               <div className="pref"><div><b>Appearance</b><small>Choose light or dark</small></div><ThemeSwitch /></div>
               <h3 style={{ marginTop: 22 }}>Notifications</h3>
               {[['reminders', 'Event reminders', 'A reminder 24 hours and 2 hours before your event'], ['whatsapp', 'Ticket on WhatsApp', 'Receive your QR ticket on WhatsApp after booking'], ['offers', 'Offers & new events', 'Occasional picks from your city']].map(([k, t, s]) => (
@@ -87,7 +82,7 @@ export default function Profile() {
           )}
           {tab === 'creator' && <CreatorTab />}
           {tab === 'security' && (
-            <div className="panel">
+            <div className="panel ac-main" key="security">
               <h3>Security</h3>
               <div className="pref"><div><b>Password</b><small>Reset your password using a secure email link</small></div><Link to="/login?mode=forgot" className="btn btn-ghost btn-sm">Reset password</Link></div>
               <div className="pref"><div><b>Signed-in session</b><small>{IS_SANDBOX && String(user.id).startsWith('SBX') ? 'Sandbox account stored in this browser' : 'Secure 30-day session token'}</small></div><button className="btn btn-ghost btn-sm" onClick={() => setSignOutAsk(true)}>Sign out</button></div>
