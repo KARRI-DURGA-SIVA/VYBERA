@@ -8,7 +8,6 @@ import Booking from './pages/Booking';
 import Checkout from './pages/Checkout';
 import Confirmation from './pages/Confirmation';
 import MyBookings, { BookingDetail } from './pages/MyBookings';
-import Dashboard from './pages/Dashboard';
 import Profile from './pages/Profile';
 import { Login, Register } from './pages/Auth';
 import { About, Contact, Help, NotFound } from './pages/Info';
@@ -76,7 +75,7 @@ export default function App() {
         <Route path="event/:id/pay" element={<RequireAuth><Booking mode="pay" /></RequireAuth>} />
         <Route path="checkout" element={<RequireAuth><Checkout /></RequireAuth>} />
         <Route path="confirmation/:id" element={<RequireAuth><Confirmation /></RequireAuth>} />
-        <Route path="dashboard" element={<RequireAuth><Dashboard /></RequireAuth>} />
+        <Route path="dashboard" element={<Navigate to="/profile" replace />} />
         <Route path="bookings" element={<RequireAuth><MyBookings /></RequireAuth>} />
         <Route path="bookings/:id" element={<RequireAuth><BookingDetail /></RequireAuth>} />
         <Route path="profile" element={<RequireAuth><Profile /></RequireAuth>} />

@@ -6,7 +6,9 @@ import { useApp } from '../lib/store';
 import { ThemeSwitch } from '../lib/theme';
 import { IS_SANDBOX, storage } from '../lib/api';
 import { displayName } from '../lib/utils';
-import { useMyBookings } from './MyBookings';
+import MyBookings, { useMyBookings } from './MyBookings';
+import Saved from './Saved';
+import { Help } from './Info';
 
 const PREFS_KEY = 'beeoak.web.prefs';
 
@@ -32,7 +34,7 @@ export default function Profile() {
   };
   const togglePref = (k) => { const n = { ...prefs, [k]: !prefs[k] }; setPrefs(n); storage.set(PREFS_KEY, n); };
 
-  const MENU = [['details', 'user', 'Profile'], ['bookings', 'ticket', 'My bookings', '/bookings'], ['saved', 'heart', 'Saved events', '/saved'], ['prefs', 'bell', 'Notifications'], ['security', 'lock', 'Privacy & security'], ['creator', 'spark', 'Creator mode'], ['help', 'help', 'Help centre', '/help']];
+  const MENU = [['details', 'user', 'Profile'], ['bookings', 'ticket', 'My bookings'], ['saved', 'heart', 'Saved events'], ['prefs', 'bell', 'Notifications'], ['security', 'lock', 'Privacy & security'], ['creator', 'spark', 'Creator mode'], ['help', 'help', 'Help centre']];
   return (
     <div className="wrap ac">
       <div className="ac-grid">
@@ -41,7 +43,7 @@ export default function Profile() {
           <nav>
             {MENU.map(([k, ic, label, to]) => (to
               ? <Link key={k} to={to}><Icon name={ic} size={20} /><span>{label}</span>{k === 'bookings' && bookings && <em>{bookings.length}</em>}</Link>
-              : <button key={k} type="button" className={tab === k ? 'on' : ''} onClick={() => setTab(k)}><Icon name={ic} size={20} /><span>{label}</span>{tab === k && <Icon name="chevR" size={16} />}</button>))}
+              : <button key={k} type="button" className={tab === k ? 'on' : ''} onClick={() => setTab(k)}><Icon name={ic} size={20} /><span>{label}</span>{k === 'bookings' && bookings ? <em>{bookings.length}</em> : tab === k && <Icon name="chevR" size={16} />}</button>))}
           </nav>
           <button type="button" className="ac-out" onClick={() => setSignOutAsk(true)}><Icon name="logout" size={20} /> Sign out</button>
         </aside>
@@ -79,7 +81,10 @@ export default function Profile() {
               ))}
             </div>
           )}
-          {tab === 'creator' && <CreatorTab />}
+          {tab === 'bookings' && <div className="ac-main ac-embed" key="bookings"><h2 className="ac-title">My bookings</h2><MyBookings /></div>}
+          {tab === 'saved' && <div className="ac-main ac-embed" key="saved"><h2 className="ac-title">Saved events</h2><Saved /></div>}
+          {tab === 'help' && <div className="ac-main ac-embed" key="help"><h2 className="ac-title">Help centre</h2><Help /></div>}
+          {tab === 'creator' && <div className="ac-main ac-embed" key="creator"><CreatorTab /></div>}
           {tab === 'security' && (
             <div className="panel ac-main" key="security">
               <h3>Security</h3>

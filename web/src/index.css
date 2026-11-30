@@ -3717,3 +3717,14 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 }
 :root[data-theme="dark"] .ac-ro, :root[data-theme="dark"] .ac-note { background: var(--cream-2); border-color: var(--line); }
 :root[data-theme="dark"] .ac-side nav .on { background: rgba(120, 200, 150, .14) !important; color: #bfe8cf !important; }
+/* My Account: embedded sections (bookings, saved, help, creator) inside the right panel */
+.ac-embed { padding: 30px 32px; }
+.ac-title { font-size: 28px; font-weight: 800; letter-spacing: -.02em; color: var(--ink); margin-bottom: 6px; }
+.ac-embed .wrap { padding: 0 !important; max-width: none !important; }
+.ac-embed .page-head { padding: 0 0 18px !important; margin: 0 !important; }
+.ac-embed .page-head h1 { display: none; }
+.ac-embed .section { padding: 0 !important; }
+.ac-embed .creator-tab, .ac-embed > .panel { border: 0; box-shadow: none; padding: 0; }
+.ac-embed .grid { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+.ac-embed .eyebrow { display: none; }
+@media (max-width: 760px) { .ac-embed { padding: 20px 16px; } .ac-title { font-size: 22px; } }

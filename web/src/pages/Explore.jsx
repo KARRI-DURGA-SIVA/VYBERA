@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 import EventCard, { CardSkeleton } from '../components/EventCard';
 import Icon from '../components/Icon';
 import { useApp } from '../lib/store';
@@ -43,7 +43,6 @@ export default function Explore() {
   return (
     <div className="wrap explore-page">
       <div className="page-head">
-        <div className="crumbs"><Link to="/"></Link><span></span><span></span></div>
         <h1>{q ? <>Results for “{q}”</> : cat !== 'All' ? CATEGORIES.find((c) => c.key === cat)?.label : 'All events'}</h1>
         <p>{location.all ? 'Every live event on BEE-OAK.' : `Events near ${locationLabel(location)} are shown first.`}</p>
       </div>

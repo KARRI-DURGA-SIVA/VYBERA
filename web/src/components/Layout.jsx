@@ -218,7 +218,7 @@ export default function Layout() {
   const PROFILE_TITLES = { details: 'Personal details', prefs: 'Notifications', security: 'Privacy & security', creator: 'Creator mode' };
   const pageTitle = pathname === '/profile' ? PROFILE_TITLES[q.get('tab') || 'details']
     : /^\/bookings\/[^/]+$/.test(pathname) ? 'Your ticket'
-      : { '/bookings': 'My bookings', '/saved': 'Saved events', '/help': 'Help & support', '/contact': 'Contact us', '/about': 'About BEE-OAK', '/dashboard': 'Dashboard' }[pathname]
+      : { '/bookings': 'My bookings', '/saved': 'Saved events', '/help': 'Help & support', '/contact': 'Contact us', '/about': 'About BEE-OAK' }[pathname]
         || (/^\/confirmation\//.test(pathname) ? 'Booking confirmed' : '')
         || (pathname === '/opportunities' ? 'Opportunities' : '')
         || (pathname === '/explore' ? (q.get('q') ? `“${q.get('q')}”` : q.get('price') === 'free' ? 'Free events' : q.get('near') ? 'Near you'

@@ -35,7 +35,6 @@ export default function MyBookings() {
     <div className="wrap" style={{ maxWidth: 1040 }}>
       <div className="page-head" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: 20, flexWrap: 'wrap' }}>
         <div>
-          <div className="crumbs"><Link to="/dashboard">Dashboard</Link><span>/</span><span>My bookings</span></div>
           <h1>My bookings</h1>
           <p>All your tickets in one place. Open any booking to show its QR at the gate.</p>
         </div>
