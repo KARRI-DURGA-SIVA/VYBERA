@@ -755,6 +755,11 @@ module.exports = function opportunity(app, deps) {
     if (/^https?:\/\//.test(returnUrl)) await pool.query("UPDATE payment_transactions SET return_url=$1, purpose=$2 WHERE txnid=$3", [returnUrl.slice(0, 300), t.kind, fields.txnid]);
 
     // Android app: PayU UPI intent (S2S) -> upi://pay link that opens PhonePe / GPay / Paytm directly.
+    // Net banking straight to the bank's page (PayU seamless: pg + bankcode; not part of the hash).
+    const NB_BANKS = ["SBIB", "HDFB", "ICIB", "AXIB", "162B", "PNBB", "BOIB", "CABB", "UBIB", "YESB", "IDBB", "INDB"];
+    if (req.body.pg === "NB" && NB_BANKS.includes(String(req.body.bankcode))) {
+      return res.json({ mode: "payu", action: payuConfig.action, fields: { ...fields, pg: "NB", bankcode: String(req.body.bankcode) } });
+    }
     if (req.body.intent === true) {
       const ip = String(req.headers["x-forwarded-for"] || "").split(",")[0].trim() || String(req.socket.remoteAddress || "127.0.0.1").replace(/^::ffff:/, "");
       const r = await fetch(payuConfig.action, {
