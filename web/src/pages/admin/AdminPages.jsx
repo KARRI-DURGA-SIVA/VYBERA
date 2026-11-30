@@ -35,7 +35,7 @@ export function AdminLogin() {
   };
   return (
     <form className="pt-form" onSubmit={submit} noValidate>
-      <Link to="/" className="pt-back"><Icon name="chevL" size={16} /> All partners</Link>
+      <Link to="/creator" className="pt-back"><Icon name="chevL" size={16} /> Creator login</Link>
       <span className="pt-ic"><Icon name="shield" size={24} /></span>
       <h1>Admin sign in</h1>
       <p>For BEE-OAK administrators only.</p>

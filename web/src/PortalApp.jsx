@@ -31,33 +31,6 @@ function PortalShell({ children }) {
   );
 }
 
-function PortalHome() {
-  const cards = [
-    { to: '/creator', icon: 'spark', title: 'Creator', tag: 'Organizers', text: 'Publish events, sell tickets, track revenue and scan guests in at the gate.', points: ['Create & publish events', 'Plans, credits & payouts', 'Staff & QR check-in'], cta: 'Continue as creator' },
-    { to: staffSession.token() ? '/staff' : '/staff/login', icon: 'users', title: 'Staff', tag: 'Opportunity events', text: 'Buy tickets from your organizer, sell to customers and grow your own team.', points: ['Buy & sell tickets', 'Share links & QR codes', 'Track your team'], cta: 'Continue as staff' },
-  ];
-  return (
-    <PortalShell>
-      <div className="pt-hero">
-        <span className="pt-kicker">BEE-OAK Partners</span>
-        <h1>Sign in to your workspace</h1>
-        <p>Choose how you work with BEE-OAK.</p>
-      </div>
-      <div className="pt-cards two">
-        {cards.map((c) => (
-          <Link key={c.title} to={c.to} className="pt-card">
-            <span className="pt-card-top"><span className="pt-ic"><Icon name={c.icon} size={24} /></span><em>{c.tag}</em></span>
-            <b>{c.title}</b>
-            <small>{c.text}</small>
-            <ul>{c.points.map((t) => <li key={t}><Icon name="check" size={15} />{t}</li>)}</ul>
-            <span className="pt-go">{c.cta} <Icon name="arrowR" size={16} /></span>
-          </Link>
-        ))}
-      </div>
-    </PortalShell>
-  );
-}
-
 function StaffLogin() {
   const { notify } = useApp();
   const nav = useNavigate();
@@ -131,7 +104,7 @@ function StaffLogin() {
 export default function PortalApp() {
   return (
     <Routes>
-      <Route index element={<PortalHome />} />
+      <Route index element={<Navigate to="/creator" replace />} />
       <Route path="creator" element={<CreatorLayout />}>
         <Route index element={<CreatorDashboard />} />
         <Route path="events" element={<CreatorEvents />} />
