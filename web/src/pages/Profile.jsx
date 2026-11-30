@@ -104,7 +104,6 @@ function CreatorTab() {
   if (!creator) return (
     <div className="panel creator-tab">
       <div className="creator-hero">
-        <span className="eyebrow">Creator mode</span>
         <h2>Host events on BEE-OAK</h2>
         <p>Switch to creator mode to publish events, sell tiered tickets, track revenue, add staff and scan tickets at the gate — the same tools as the BEE-OAK creator app.</p>
         <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginTop: 22 }}>

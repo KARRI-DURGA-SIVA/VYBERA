@@ -81,7 +81,6 @@ export function BookingDetail() {
   return (
     <div className="wrap etk-page" style={{ maxWidth: 980 }}>
       <div className="page-head">
-        <div className="crumbs"><Link to="/bookings">My bookings</Link><span>/</span><span className="mono">{b.id}</span></div>
         <h1 style={{ fontSize: 38 }}>Your ticket</h1>
       </div>
       <Ticket b={b} />

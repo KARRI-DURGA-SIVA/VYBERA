@@ -3728,3 +3728,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .ac-embed .grid { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
 .ac-embed .eyebrow { display: none; }
 @media (max-width: 760px) { .ac-embed { padding: 20px 16px; } .ac-title { font-size: 22px; } }
+/* My Account: only Profile sits in a white card; other sections sit directly on the page */
+.ac-grid .ac-main:not(form) { background: transparent !important; border: 0 !important; box-shadow: none !important; padding: 6px 4px 20px !important; border-radius: 0; }
+.ac-grid .ac-main:not(form) .creator-tab { background: transparent; border: 0; box-shadow: none; padding: 0; }
+.ac-grid .ac-main:not(form) .creator-feats, .ac-grid .ac-main:not(form) .creator-feats > div { background: transparent; }
