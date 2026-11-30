@@ -81,28 +81,50 @@ function StaffLogin() {
     } catch (ex) { setErr(ex.message); setBusy(false); }
   };
   return (
-    <PortalShell>
-      <form className="pt-form" onSubmit={submit} noValidate>
-        <Link to="/" className="pt-back"><Icon name="chevL" size={16} /> All partners</Link>
-        <span className="pt-ic"><Icon name="users" size={24} /></span>
-        <h1>Staff sign in</h1>
-        <p>Use the account you registered with through your event’s recruitment link.</p>
-        <div className="field">
-          <label htmlFor="s-id">Email or mobile number</label>
-          <input id="s-id" className="input" value={id} onChange={(e) => setId(e.target.value)} autoComplete="username" autoFocus />
+    <div className="cr-shell oh">
+      <header className="cr-top oh-top">
+        <div className="cr-top-in">
+          <Link to="/" className="oh-brand"><b>BEE-OAK</b><small>Staff hub</small></Link>
+          <div className="cr-top-right"><Link to="/creator" className="btn btn-ghost btn-sm"><Icon name="spark" size={14} /> Creator login</Link></div>
         </div>
-        <div className="field">
-          <label htmlFor="s-pw">Password</label>
-          <div className="pw-wrap">
-            <input id="s-pw" className="input" type={show ? 'text' : 'password'} value={pw} onChange={(e) => setPw(e.target.value)} autoComplete="current-password" style={{ paddingRight: 64 }} />
-            <button type="button" onClick={() => setShow((s) => !s)}>{show ? 'Hide' : 'Show'}</button>
+      </header>
+      <div className="cr-body bare">
+        <main className="cr-main">
+          <div className="cr-auth">
+            <div className="cr-auth-art">
+              <span className="eyebrow">BEE-OAK for staff</span>
+              <h1>Buy it. Share it. <em>Sell it.</em></h1>
+              <p>Opportunity event staff: buy tickets from your organizer, sell them through your own link and QR, and grow a team under you — all from your staff dashboard.</p>
+              <ul>
+                {[['ticket', 'Buy ticket stock from your organizer or team lead'], ['share', 'Personal booking link and QR for your customers'], ['users', 'Recruit staff below you and track their sales'], ['trend', 'Live progress: allocated, sold and remaining']].map(([i, t]) => (
+                  <li key={t}><span><Icon name={i} size={16} /></span>{t}</li>
+                ))}
+              </ul>
+            </div>
+            <div className="cr-auth-form">
+              <form className="st-form" onSubmit={submit} noValidate>
+                <h2>Sign in as staff</h2>
+                <p className="muted">Use the account you registered with through your event’s recruitment link.</p>
+                <div className="field">
+                  <label htmlFor="s-id">Email or mobile number</label>
+                  <input id="s-id" className="input" value={id} onChange={(e) => setId(e.target.value)} autoComplete="username" autoFocus />
+                </div>
+                <div className="field">
+                  <label htmlFor="s-pw">Password</label>
+                  <div className="pw-wrap">
+                    <input id="s-pw" className="input" type={show ? 'text' : 'password'} value={pw} onChange={(e) => setPw(e.target.value)} autoComplete="current-password" style={{ paddingRight: 64 }} />
+                    <button type="button" onClick={() => setShow((v) => !v)}>{show ? 'Hide' : 'Show'}</button>
+                  </div>
+                </div>
+                {err && <div className="alert err"><Icon name="info" />{err}</div>}
+                <button className="btn btn-primary btn-lg btn-block" disabled={busy || !id || !pw}>{busy && <span className="spinner" />}Sign in to staff dashboard <Icon name="arrowR" size={16} /></button>
+                <p className="muted st-note">New staff? Open the recruitment link your organizer or team lead shared to create your staff account.</p>
+              </form>
+            </div>
           </div>
-        </div>
-        {err && <div className="alert err"><Icon name="info" />{err}</div>}
-        <button className="btn btn-primary btn-lg btn-block" disabled={busy || !id || !pw}>{busy && <span className="spinner" />}Sign in to staff dashboard</button>
-        <p className="muted pt-note">New staff? Open the recruitment link your organizer or team lead shared to create your staff account.</p>
-      </form>
-    </PortalShell>
+        </main>
+      </div>
+    </div>
   );
 }
 

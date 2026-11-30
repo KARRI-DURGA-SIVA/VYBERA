@@ -3615,3 +3615,11 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .pw:not(.pw-done) .pu-trial { margin-top: 22px; }
 .pw:not(.pw-done) .pu-grid { margin-top: 24px; }
 .pu-sub { margin-top: 6px; }
+/* Staff sign-in (matches creator sign-in) */
+.st-form { display: grid; gap: 18px; width: 100%; max-width: 460px; }
+.st-form h2 { font-size: 30px; font-weight: 800; letter-spacing: -.02em; }
+.st-form > p.muted { margin-top: -8px; font-size: 15px; }
+.st-note { text-align: center; font-size: 14px; }
+.oh .cr-body.bare .cr-main { max-width: none !important; margin: 0 !important; width: 100%; }
+.oh .cr-body.bare .cr-auth { min-height: calc(100vh - 64px); }
+@media (max-width: 900px) { .oh .cr-body.bare + * , .oh-top .cr-top-right { display: flex !important; } }
