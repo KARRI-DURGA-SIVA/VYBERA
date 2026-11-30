@@ -241,8 +241,7 @@ export default function Booking({ mode = 'select' }) {
         <div className="wrap bk2-top-in">
           <button type="button" className="bk2-back" aria-label="Back" onClick={() => (window.history.length > 1 ? nav(-1) : nav(`/event/${encodeURIComponent(ev.id)}`))}><Icon name="chevL" size={22} /></button>
           <div>
-            <b className="m-only bk2-mtitle">{isPay ? 'Payment' : 'Confirm booking'}</b>
-            <b className="d-only">{ev.name}{ev.category ? ` (${ev.category})` : ''}</b>
+            <b>{ev.name}<span className="d-only">{ev.category ? ` (${ev.category})` : ''}</span></b>
             <small>{[ev.venue, cityOf(ev)].filter(Boolean).join(', ')} | {fmtDate(ev.date, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}{ev.time ? ` | ${ev.time}` : ''}</small>
           </div>
         </div>

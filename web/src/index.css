@@ -3668,3 +3668,4 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .qr-pay-apps i { width: 32px; height: 32px; border-radius: 8px; display: grid; place-items: center; }
 .qr-pay-apps img { width: 18px; height: 18px; filter: brightness(0) invert(1); }
 @media (max-width: 600px) { .bk2-banks { grid-template-columns: 1fr; } }
+.bk2-top b .d-only { display: inline; } @media (max-width: 820px) { .bk2-top b .d-only { display: none; } }
