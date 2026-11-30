@@ -3623,3 +3623,27 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .oh .cr-body.bare .cr-main { max-width: none !important; margin: 0 !important; width: 100%; }
 .oh .cr-body.bare .cr-auth { min-height: calc(100vh - 64px); }
 @media (max-width: 900px) { .oh .cr-body.bare + * , .oh-top .cr-top-right { display: flex !important; } }
+
+/* ── Customer Payment page (desktop): clean checkout style matching plan checkout ── */
+@media (min-width: 821px) {
+  .bk2-paymode .bk2-card, .bk2-paymode .bk2-box { border-radius: 2px !important; border: 1px solid #e3e3e1 !important; box-shadow: none !important; background: #fff; }
+  .bk2-paymode .bk2-card-h { padding: 22px 26px; border-bottom: 1px solid #ececea; }
+  .bk2-paymode .bk2-card-h h3 { font-size: 21px; font-weight: 500; color: #1a1a1a; }
+  .bk2-paymode .bk2-pay-tabs { background: #fafaf9; border-right: 1px solid #ececea; }
+  .bk2-paymode .bk2-pay-tabs button { border-radius: 0; color: #444; font-weight: 500; border-left: 3px solid transparent; }
+  .bk2-paymode .bk2-pay-tabs button.on { background: #fff; color: #1a1a1a; border-left-color: #1d6141; font-weight: 600; }
+  .bk2-paymode .bk2-pay-tabs button svg { color: #444; }
+  .bk2-paymode .bk2-pay-body h4, .bk2-paymode .bk2-pay-body > b { font-size: 18px; font-weight: 500; color: #1a1a1a; }
+  .bk2-paymode .bk2-pay-opt { border-radius: 2px !important; border: 1px solid #d9d9d6 !important; background: #fff; }
+  .bk2-paymode .bk2-pay-opt:hover { border-color: #1a1a1a !important; }
+  .bk2-paymode .bk2-pay-note { color: #666; }
+  .bk2-paymode .bk2-ev h3, .bk2-paymode .bk2-ev b { color: #1a1a1a; }
+  .bk2-paymode .bk2-band { border-radius: 0; background: #f6f6f5; color: #333; }
+  .bk2-paymode .bk2-total { border-top: 1px solid #e8e8e6 !important; }
+  .bk2-paymode .bk2-payable > div:first-child b { font-size: 30px; font-weight: 700; color: #1a1a1a; }
+  .bk2-paymode .bk2-payable .btn { height: 56px; border-radius: 2px !important; border: 0; font-size: 17px; font-weight: 600; color: #fff;
+    background: linear-gradient(90deg, #0f4a30 0%, #1d6141 45%, #2e9f68 100%) !important; box-shadow: none; }
+  .bk2-paymode .bk2-payable .btn:hover:not([disabled]) { filter: brightness(1.06); }
+  .bk2-paymode .bk2-consent { color: #555; }
+  .bk2-paymode .alert { border-radius: 2px; }
+}
