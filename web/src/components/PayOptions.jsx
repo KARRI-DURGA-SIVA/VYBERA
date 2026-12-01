@@ -47,7 +47,7 @@ export function useMethodList(m) {
   return useMemo(() => {
     if (!m) return [];
     const out = [];
-    if (m.upi?.intent || m.upi?.collect) out.push({ key: 'upi', label: 'UPI', ic: 'qr', sub: 'PhonePe, Google Pay, Paytm, BHIM or UPI ID' });
+    if (m.upi?.intent || m.upi?.collect) out.push({ key: 'upi', label: 'UPI', ic: 'qr', sub: 'Scan QR with PhonePe, Google Pay, Paytm, BHIM' });
     out.push({ key: 'card', label: 'Debit / Credit card', ic: 'card', sub: 'Visa, Mastercard, RuPay' });
     if (m.netbanking?.length) out.push({ key: 'nb', label: 'Net banking', ic: 'globe', sub: `${m.netbanking.length} banks` });
     if (m.wallets?.length) out.push({ key: 'wallet', label: 'Wallets', ic: 'phone', sub: m.wallets.map((w) => w.title).join(', ') });
@@ -58,37 +58,18 @@ export function useMethodList(m) {
   }, [m]);
 }
 
-const VPA_RE = /^[\w.-]{2,}@[a-zA-Z][\w.-]+$/;
-
 /* The body for one method (desktop right pane, or the expanded row on phones). */
-export function MethodBody({ method, methods, busy, disabled, onPay, vpa, setVpa, mobile }) {
+export function MethodBody({ method, methods, busy, disabled, onPay }) {
   const [q, setQ] = useState('');
   const off = busy || disabled;
   if (method === 'upi') {
     return (
       <div className="po-body">
-        <p className="po-label">{mobile ? 'Pay with a UPI app' : 'Pay with any UPI app'}</p>
-        <div className="po-apps">
-          {UPI_APPS.map((a) => (
-            <button key={a.key} type="button" disabled={off} onClick={() => onPay({ app: a })}>
-              <Logo code={a.key} title={a.name} icon={a.icon} color={a.color} size={38} /><span>{a.name}</span>
-            </button>
-          ))}
-        </div>
         <button type="button" className="po-row" disabled={off} onClick={() => onPay({ qr: true })}>
           <span className="po-ic"><Icon name="qr" size={20} /></span>
           <span><b>Scan QR code</b><small>Scan with any UPI app on your phone</small></span>
           <Icon name="chevR" size={16} />
         </button>
-        {methods?.upi?.collect !== false && (
-          <form className="po-vpa" onSubmit={(e) => { e.preventDefault(); if (VPA_RE.test(vpa)) onPay({ vpa }); }}>
-            <label htmlFor={mobile ? 'po-vpa-m' : 'po-vpa'}>Pay with UPI ID</label>
-            <div>
-              <input id={mobile ? 'po-vpa-m' : 'po-vpa'} className="input" placeholder="yourname@okhdfcbank" value={vpa} onChange={(e) => setVpa(e.target.value.trim())} autoComplete="off" spellCheck={false} />
-              <button className="btn btn-primary" disabled={off || !VPA_RE.test(vpa)}>Verify &amp; pay</button>
-            </div>
-          </form>
-        )}
       </div>
     );
   }
@@ -194,25 +175,25 @@ export function PayStatus({ st, onClose, onCancel, now }) {
             <h2>Scan &amp; pay {fmtINR(st.amount)}</h2>
             <p>Open any UPI app on your phone and scan this code.</p>
             <span className="qr-pay-box"><img src={st.qr} alt="UPI payment QR code" /></span>
-            <span className="po-apps-row">{UPI_APPS.map((a) => <Logo key={a.key} code={a.key} title={a.name} icon={a.icon} color={a.color} size={30} />)}</span>
+            <span className="po-apps-row">{['phonepe', 'gpay', 'paytm', 'bhim'].map((k) => <i key={k} className="po-applogo"><img src={`/pay/${k}-logo.svg`} alt={k} /></i>)}</span>
           </>
         ) : st.stage === 'awaiting' ? (
           <>
-            <span className="po-anim"><img src="/logo.png" alt="" /></span>
+            <span className="po-anim" />
             <h2>{st.vpa ? 'Approve in your UPI app' : `Complete the payment in ${st.app || 'your UPI app'}`}</h2>
             <p>{st.vpa ? <>We sent a request for {fmtINR(st.amount)} to <b>{st.vpa}</b>. Open your UPI app and enter your UPI PIN.</> : <>Approve {fmtINR(st.amount)} in {st.app || 'your UPI app'}, then come back here.</>}</p>
           </>
         ) : (
           <>
             <span className={`po-anim${final ? ' done' : ''}`}>
-              {final ? <Icon name={st.stage === 'success' ? 'check' : st.stage === 'expired' ? 'clock' : 'x'} size={34} /> : <img src="/logo.png" alt="" />}
+              {final ? <Icon name={st.stage === 'success' ? 'check' : st.stage === 'expired' ? 'clock' : 'x'} size={34} /> : null}
             </span>
             <h2>{title}</h2>
             <p>{st.message || (st.stage === 'processing' && st.label ? `Taking you to ${st.label} to complete the payment…` : text)}</p>
           </>
         )}
         {st.stage === 'awaiting' && (
-          <span className="po-wait"><span className="po-dot" /> Waiting for payment{st.expiresAt ? <> · expires in <b>{Math.floor(left / 60)}:{String(left % 60).padStart(2, '0')}</b></> : '…'}</span>
+          <span className="po-wait">Waiting for payment{st.expiresAt ? <> · expires in <b>{Math.floor(left / 60)}:{String(left % 60).padStart(2, '0')}</b></> : '…'}</span>
         )}
         {final && st.stage !== 'success' && <button type="button" className="btn btn-primary po-cta" onClick={onClose}>Try again</button>}
         <small className="po-secure"><Icon name="shield" size={13} /> Secured by BEE-OAK · 256-bit encryption</small>

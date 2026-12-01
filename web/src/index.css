@@ -3842,3 +3842,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .m-upi .po-vpa button.btn { flex: 0 0 auto !important; width: auto !important; min-width: 0; display: inline-flex !important; justify-content: center; padding: 0 16px !important; height: 46px; border: 0 !important; border-radius: 2px !important; background: #04331f !important; color: #fff !important; box-shadow: none !important; }
 .m-upi .po-vpa button.btn:disabled { opacity: .45; }
 .m-upi .po-body .po-row { border: 1px solid #d9d9d6 !important; border-radius: 2px !important; padding: 12px 14px !important; }
+.po-apps-row { gap: 10px; flex-wrap: wrap; justify-content: center; }
+.po-applogo { display: grid; place-items: center; width: 76px; height: 40px; border: 1px solid #e4e4e0; border-radius: 8px; background: #fff; }
+.po-applogo img { max-width: 74%; max-height: 62%; object-fit: contain; }
+.po-anim:not(.done) { background: transparent; }

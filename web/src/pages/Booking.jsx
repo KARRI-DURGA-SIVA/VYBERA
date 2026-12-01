@@ -99,7 +99,6 @@ export default function Booking({ mode = 'select' }) {
   const [buyer, setBuyer] = useState(isPay && same && draft.buyer ? draft.buyer : { name: displayName(user), email: user?.email || '', phone: user?.phone || '' });
   const [method, setMethod] = useState('upi');
   const [upiApp, setUpiApp] = useState(null);
-  const [vpa, setVpa] = useState('');
   const [mOpen, setMOpen] = useState('');
   const [methods, setMethods] = useState(null);
   const [st, setSt] = useState(null);
@@ -114,7 +113,7 @@ export default function Booking({ mode = 'select' }) {
   const isOpp = !!(ev && ev.isOpportunity && ev.staffRecruitment);
 
   useEffect(() => { if (isPay && !IS_SANDBOX) getPaymentMethods().then(setMethods).catch(() => setMethods({ upi: { intent: true, collect: true }, cards: {}, netbanking: [], wallets: [], paylater: [], emi: [], rewards: [] })); }, [isPay]);
-  useEffect(() => { if (!st?.expiresAt) return undefined; const t = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(t); }, [st?.expiresAt]);
+  useEffect(() => { if (!st?.expiresAt) return undefined; setNow(Date.now()); const t = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(t); }, [st?.expiresAt]);
   useEffect(() => { if (user) setBuyer((b) => ({ name: b.name || displayName(user), email: b.email || user.email || '', phone: b.phone || user.phone || '' })); }, [user]);
   useEffect(() => {
     if (!ev || IS_SANDBOX) return;
@@ -329,7 +328,7 @@ export default function Booking({ mode = 'select' }) {
                       <span><b>{m.label}</b><small>{m.sub}</small></span>
                       <Icon name="chevR" size={18} />
                     </button>
-                    {mOpen === m.key && <MethodBody mobile method={m.key} methods={methods} busy={busy} disabled={!tier} onPay={pay} vpa={vpa} setVpa={setVpa} />}
+                    {mOpen === m.key && <MethodBody method={m.key} methods={methods} busy={busy} disabled={!tier} onPay={pay} />}
                   </div>
                 ))}
               </div>
@@ -355,7 +354,7 @@ export default function Booking({ mode = 'select' }) {
                 </div>
                 <div className="bk2-pay-body">
                   <h4>{(METHODS.find((m) => m.key === method) || {}).label || 'Payment'}</h4>
-                  {methods && <MethodBody method={method} methods={methods} busy={busy} disabled={!tier} onPay={pay} vpa={vpa} setVpa={setVpa} />}
+                  {methods && <MethodBody method={method} methods={methods} busy={busy} disabled={!tier} onPay={pay} />}
                   <p className="bk2-pay-note"><Icon name="shield" size={14} /> {IS_SANDBOX ? 'Sandbox mode: payment is simulated.' : 'Secure payments · 256-bit encryption'}</p>
                   <p className="bk2-pay-note">Tickets can’t be exchanged or refunded unless the event is cancelled. Carry a valid photo ID.</p>
                 </div>
