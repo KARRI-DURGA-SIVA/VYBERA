@@ -347,7 +347,7 @@ export const startBooking = ({ eventId, tierName, qty, staffCode, buyer }) =>
 export const confirmBooking = (id) => v2(`/v2/bookings/${encodeURIComponent(id)}/confirm`, { method: 'POST', token: buyerToken() });
 
 // Payment for a booking hold or staff purchase (txnid = its id). Amount is decided by the server.
-export const startPayment = (txnid, token, returnUrl, opts = {}) => v2('/v2/payments/start', { method: 'POST', token, body: { txnid, returnUrl, ...(opts.intent ? { intent: true } : {}), ...(opts.bankcode ? { pg: opts.pg || 'NB', bankcode: opts.bankcode } : {}), ...(opts.pg === 'CARD' ? { pg: 'CARD' } : {}), ...(opts.vpa ? { vpa: opts.vpa } : {}) } });
+export const startPayment = (txnid, token, returnUrl, opts = {}) => v2('/v2/payments/start', { method: 'POST', token, body: { txnid, returnUrl, ...(opts.intent ? { intent: true } : {}), ...(opts.pg ? { pg: opts.pg } : {}), ...(opts.bankcode ? { pg: opts.pg || 'NB', bankcode: opts.bankcode } : {}), ...(opts.vpa ? { vpa: opts.vpa } : {}) } });
 export const verifyPayment = (txnid, token) => v2(`/v2/payments/${encodeURIComponent(txnid)}/verify`, { method: 'POST', token });
 
 // Android app: open a UPI app directly (cordova-plugin-native-upi). Resolves when the user returns.
@@ -357,14 +357,17 @@ export function payWithUpiApp(intentUrl, pkg) {
 }
 
 // After a UPI app closes, PayU can take a few seconds to settle: poll the server's PayU check.
-export async function waitForPayment(txnid, token, { tries = 20, every = 3000 } = {}) {
+export async function waitForPayment(txnid, token, { tries = 20, every = 3000, stop } = {}) {
   for (let i = 0; i < tries; i++) {
+    const halt = stop && stop(); if (halt) return halt;
     const r = await verifyPayment(txnid, token).catch(() => ({ status: 'pending' }));
     if (r.status === 'success' || r.status === 'failed') return r.status;
+    const halt2 = stop && stop(); if (halt2) return halt2;
     await new Promise((res) => setTimeout(res, every));
   }
   return 'pending';
 }
+export const getPaymentMethods = () => v2('/v2/payments/methods');
 export const simulatePayment = (txnid, token, outcome = 'success') => v2('/v2/payments/simulate', { method: 'POST', token, body: { txnid, outcome } });
 export function submitPayU(action, fields) {
   const form = document.createElement('form');

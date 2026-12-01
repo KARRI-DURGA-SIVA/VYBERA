@@ -3,7 +3,8 @@ import { Link, Navigate, Outlet, useLocation, useNavigate, useParams, useSearchP
 import QRCode from 'qrcode';
 import Icon from '../../components/Icon';
 import { useApp } from '../../lib/store';
-import { PENDING_PAY, mediaUrl, simulatePayment, startPayment, storage, submitPayU, confirmBooking } from '../../lib/api';
+import { PENDING_PAY, mediaUrl, session, simulatePayment, startPayment, storage, submitPayU, confirmBooking, waitForPayment } from '../../lib/api';
+import { PayStatus } from '../../components/PayOptions';
 import { customerLink, recruitLink, staffAllocate, staffConfirmPurchase, staffDashboard, staffInvite, staffPurchase, staffRegister, staffSession, staffTeamMember } from '../../lib/staff';
 import { fmtDate, fmtINR } from '../../lib/utils';
 import { PageLoader } from '../Details';
@@ -382,16 +383,32 @@ export function StaffJoin() {
 export function PaymentReturn() {
   const [params] = useSearchParams();
   const nav = useNavigate();
-  const [msg, setMsg] = useState('Verifying your payment…');
+  const [st, setSt] = useState({ stage: 'verifying' });
   const pending = useMemo(() => storage.get(PENDING_PAY, null), []);
   useEffect(() => {
     const txnid = params.get('txnid') || pending?.id;
     const status = params.get('status');
-    if (!txnid) { setMsg('No payment to verify.'); return; }
+    if (!txnid) { setSt({ stage: 'failed', message: 'No payment to verify.' }); return; }
     storage.del(PENDING_PAY);
-    if (status === 'failed') { setMsg('Payment failed or was cancelled. Nothing was charged for these tickets.'); return; }
+    if (status === 'cancelled') { setSt({ stage: 'cancelled' }); return; }
+    if (status === 'failed') { setSt({ stage: 'failed' }); return; }
     if (pending?.kind === 'purchase') { nav(`${pending.returnPath}?purchase=${encodeURIComponent(txnid)}`, { replace: true }); return; }
-    confirmBooking(txnid).then((r) => nav(`/confirmation/${encodeURIComponent(r.booking.id)}`, { replace: true, state: { booking: r.booking } })).catch((e) => setMsg(e.message));
+    (async () => {
+      let r;
+      try { r = await confirmBooking(txnid); } catch (e) {
+        // Bank confirmed but PayU not yet: check with PayU for up to a minute before giving up.
+        const v = await waitForPayment(txnid, session.token(), { tries: 20, every: 3000 });
+        if (v !== 'success') { setSt({ stage: v === 'failed' ? 'failed' : 'expired', message: v === 'failed' ? undefined : 'We haven’t received confirmation from your bank yet. If money was debited, your ticket will appear in My bookings shortly.' }); return; }
+        try { r = await confirmBooking(txnid); } catch (e2) { setSt({ stage: 'failed', message: e2.message || e.message }); return; }
+      }
+      setSt({ stage: 'success' });
+      setTimeout(() => nav(`/confirmation/${encodeURIComponent(r.booking.id)}`, { replace: true, state: { booking: r.booking } }), 1100);
+    })();
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  return <div className="wrap section"><div className="empty"><div className="ic"><Icon name="card" size={26} /></div><h3>{msg}</h3><Link to="/bookings" className="btn btn-primary">My bookings</Link></div></div>;
+  return (
+    <div className="wrap section po-return">
+      <PayStatus st={st} now={Date.now()} onClose={() => nav(pending?.back || '/', { replace: true })} onCancel={() => {}} />
+      {['failed', 'cancelled', 'expired'].includes(st.stage) && <div className="po-return-links"><Link to="/bookings" className="btn btn-ghost">My bookings</Link></div>}
+    </div>
+  );
 }

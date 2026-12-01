@@ -11,7 +11,7 @@ const PURCHASE_MINUTES = 30;
 module.exports = function opportunity(app, deps) {
   const {
     pool, bcrypt, crypto, signJwt, verifyJwt, ticketResponse, isEventBookable, isUserActive,
-    payuConfig, makePayuHash, formatPayuAmount, cleanPayuText, savePaymentTransaction, saveAsset,
+    payuConfig, makePayuHash, formatPayuAmount, cleanPayuText, savePaymentTransaction, saveAsset, makePayuResponseHash,
   } = deps;
 
   const rid = (p) => `${p}-${Date.now()}-${crypto.randomBytes(3).toString("hex")}`;
@@ -754,20 +754,19 @@ module.exports = function opportunity(app, deps) {
     const returnUrl = String(req.body.returnUrl || "");
     if (/^https?:\/\//.test(returnUrl)) await pool.query("UPDATE payment_transactions SET return_url=$1, purpose=$2 WHERE txnid=$3", [returnUrl.slice(0, 300), t.kind, fields.txnid]);
 
-    // Android app: PayU UPI intent (S2S) -> upi://pay link that opens PhonePe / GPay / Paytm directly.
-    // Net banking straight to the bank's page (PayU seamless: pg + bankcode; not part of the hash).
-    const NB_BANKS = ["SBIB", "HDFB", "ICIB", "AXIB", "162B", "PNBB", "BOIB", "CABB", "UBIB", "YESB", "IDBB", "INDB"];
-    if (req.body.pg === "NB" && NB_BANKS.includes(String(req.body.bankcode))) {
-      return res.json({ mode: "payu", action: payuConfig.action, fields: { ...fields, pg: "NB", bankcode: String(req.body.bankcode) } });
-    }
-    // Cards: PayU's secure card form only (no other options shown). Card data never touches our servers.
-    if (req.body.pg === "CARD") {
-      return res.json({ mode: "payu", action: payuConfig.action, fields: { ...fields, enforce_paymethod: "creditcard|debitcard" } });
-    }
-    // Wallets enabled on this PayU account: straight to the wallet's own page.
-    const WALLETS = ["PHONEPE", "AMZPAY", "MOBIKWIK"];
-    if (req.body.pg === "CASH" && WALLETS.includes(String(req.body.bankcode))) {
-      return res.json({ mode: "payu", action: payuConfig.action, fields: { ...fields, pg: "CASH", bankcode: String(req.body.bankcode) } });
+    // Seamless where PayU allows it: the customer goes straight to the bank / wallet / pay-later provider.
+    // Codes are checked against the methods enabled on this merchant account.
+    const pg = String(req.body.pg || "").toUpperCase(); const code = String(req.body.bankcode || "").toUpperCase();
+    if (pg) {
+      const m = await paymentMethods();
+      const ok = (list) => list.some((x) => x.code === code && x.up !== false);
+      if (pg === "NB" && ok(m.netbanking)) return res.json({ mode: "payu", action: payuConfig.action, fields: { ...fields, pg: "NB", bankcode: code } });
+      if (pg === "CASH" && ok([...m.wallets, ...m.rewards])) return res.json({ mode: "payu", action: payuConfig.action, fields: { ...fields, pg: "CASH", bankcode: code } });
+      if (pg === "BNPL" && ok(m.paylater)) return res.json({ mode: "payu", action: payuConfig.action, fields: { ...fields, pg: "BNPL", bankcode: code } });
+      // Cards and card EMI: PayU's PCI-DSS card form only (card data never touches BEE-OAK servers).
+      if (pg === "CARD") return res.json({ mode: "payu", action: payuConfig.action, fields: { ...fields, enforce_paymethod: "creditcard|debitcard" } });
+      if (pg === "EMI" && m.emi.length && Number(t.amount) >= 2500) return res.json({ mode: "payu", action: payuConfig.action, fields: { ...fields, enforce_paymethod: "emi" } });
+      if (pg !== "UPI") return fail(res, 400, "This payment option is not available right now. Please choose another.");
     }
     // UPI ID (collect): PayU sends a payment request to the customer's UPI app; we poll /verify.
     if (req.body.vpa) {
@@ -822,6 +821,67 @@ module.exports = function opportunity(app, deps) {
     if (paymentMode().mode === "simulator") return res.json({ status: "pending" });
     if (!payuConfig.key || !payuConfig.salt || !payuConfig.verifyAction) return fail(res, 500, "Payments are not configured");
     res.json({ status: await payuCheck(txnid, t.amount) });
+  }));
+
+  // Payment methods enabled on the PayU merchant account (cached 10 minutes; bank up/down status included).
+  let methodsCache = { at: 0, data: null };
+  const FALLBACK_METHODS = {
+    upi: { intent: true, collect: true }, cards: { networks: ["visa", "mastercard", "rupay"] }, emi: [],
+    netbanking: [["162B", "Kotak Mahindra Bank"], ["PNBB", "Punjab National Bank"], ["CABB", "Canara Bank"], ["UBIB", "Union Bank of India"], ["IDFCNB", "IDFC FIRST Bank"], ["INDB", "Indian Bank"]].map(([code, title]) => ({ code, title, up: true })),
+    wallets: [{ code: "PHONEPE", title: "PhonePe", up: true }, { code: "AMZPAY", title: "Amazon Pay", up: true }, { code: "MOBIKWIK", title: "MobiKwik", up: true }],
+    paylater: [], rewards: [],
+  };
+  async function payuCommand(command, var1 = "default") {
+    const hash = crypto.createHash("sha512").update([payuConfig.key, command, var1, payuConfig.salt].join("|")).digest("hex");
+    const r = await fetch(payuConfig.verifyAction, { method: "POST", headers: { Accept: "application/json", "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams({ key: payuConfig.key, command, var1, hash }) });
+    return r.json();
+  }
+  async function paymentMethods() {
+    if (paymentMode().mode === "simulator" || !payuConfig.key || !payuConfig.salt) return FALLBACK_METHODS;
+    if (methodsCache.data && Date.now() - methodsCache.at < 10 * 60 * 1000) return methodsCache.data;
+    try {
+      const [codes, status] = await Promise.all([payuCommand("get_merchant_ibibo_codes"), payuCommand("getNetbankingStatus").catch(() => ({}))]);
+      const up = (c) => !status[c] || Number(status[c].up_status) === 1;
+      const nice = { MOBIKWIK: "MobiKwik", AMZPAY: "Amazon Pay", PHONEPE: "PhonePe", LAZYPAY: "LazyPay", TWID: "Pay with Rewards" };
+      const list = (o, f = () => true) => Object.entries(o || {}).filter(([c, t]) => f(c, t)).map(([c, t]) => ({ code: c, title: nice[c] || (typeof t === "string" ? t : t.title || c), up: up(c) }));
+      const emiBanks = {};
+      for (const [c, x] of Object.entries(codes.emi || {})) { if (!x || !x.bank) continue; (emiBanks[x.bank] = emiBanks[x.bank] || []).push({ code: c, title: x.title }); }
+      const data = {
+        upi: { intent: !!(codes.upi || {}).INTENT, collect: !!(codes.upi || {}).UPI },
+        cards: { networks: (() => { const all = [...Object.keys(codes.creditcard || {}), ...Object.keys(codes.debitcard || {})].join(" "); return ["visa", "mastercard", ...(/RUPAY/.test(all) ? ["rupay"] : []), ...(/AMEX/.test(all) ? ["amex"] : []), ...(/DINR/.test(all) ? ["diners"] : [])]; })() },
+        emi: Object.entries(emiBanks).map(([bank, plans]) => ({ bank, plans: plans.sort((a, b) => parseInt(a.title) - parseInt(b.title)) })).sort((a, b) => a.bank.localeCompare(b.bank)),
+        netbanking: list(codes.netbanking).sort((a, b) => a.title.localeCompare(b.title)),
+        wallets: list(codes.cashcard, (c) => c !== "TWID" && c !== "OLAM"),
+        paylater: list(codes.bnpl),
+        rewards: list(codes.cashcard, (c) => c === "TWID"),
+      };
+      if (!data.netbanking.length && !data.wallets.length) throw new Error("empty");
+      methodsCache = { at: Date.now(), data };
+      return data;
+    } catch (e) {
+      return methodsCache.data || FALLBACK_METHODS;
+    }
+  }
+  app.get("/v2/payments/methods", wrap(async (req, res) => { res.json(await paymentMethods()); }));
+
+  // PayU webhook (server-to-server): verifies PayU's signature, records the payment and issues the
+  // ticket even if the customer closed the browser. Idempotent: confirmHold returns the existing ticket.
+  app.post("/payments/payu/webhook", wrap(async (req, res) => {
+    const body = req.body || {};
+    const txnid = String(body.txnid || "").slice(0, 60);
+    if (!txnid || !body.hash || !makePayuResponseHash || makePayuResponseHash(body) !== body.hash) return res.status(400).send("bad signature");
+    const t = await paymentTarget(txnid);
+    const status = String(body.status || "").toLowerCase();
+    if (status === "success" && t && Number(body.amount || 0) + 0.001 >= Number(t.amount)) {
+      await savePaymentTransaction(body, "Success", true);
+      if (t.kind === "booking" && t.status === "pending_payment") {
+        try { await confirmHold(txnid, t.userId); } catch (e) { console.error("webhook confirm", txnid, e.message); }
+      }
+    } else if (status === "failure" || status === "failed") {
+      const row = await pool.query("SELECT verified, status FROM payment_transactions WHERE txnid=$1", [txnid]);
+      if (!(row.rows[0] && row.rows[0].verified && /^success$/i.test(row.rows[0].status))) await savePaymentTransaction(body, "Failed", true, body.error_Message || body.field9 || "Payment failed");
+    }
+    res.send("OK");
   }));
 
   // PayU UPI INTENT (S2S): returns a upi://pay link for QR codes / UPI apps, or throws.

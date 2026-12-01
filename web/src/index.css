@@ -3755,3 +3755,90 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .m-upi-apps .bk2-vpa button.btn { flex: 0 0 auto; width: auto; display: inline-flex; justify-content: center; padding: 0 18px; height: 44px; border: 0; border-radius: 2px; background: var(--brand, #04331f); color: #fff; font-weight: 700; box-shadow: none; }
 .m-upi-apps .bk2-vpa button.btn:disabled { opacity: .45; }
 .m-upi-apps .bk2-vpa button.btn { min-width: 76px; }
+/* ===== BEE-OAK native checkout (PayOptions) ===== */
+.po-loading { display: flex; align-items: center; gap: 10px; padding: 16px; color: var(--ink-2); font-size: 14px; }
+.po-body { display: grid; gap: 14px; }
+.po-label { margin: 0; font-size: 13px; font-weight: 700; letter-spacing: .02em; color: var(--ink-2); }
+.po-logo { flex: none; display: grid; place-items: center; border-radius: 8px; background: var(--c, #04331f); overflow: hidden; }
+.po-logo img { width: 70%; height: 70%; object-fit: contain; }
+.po-logo b { color: #fff; font-size: 12px; font-weight: 800; letter-spacing: .02em; }
+.po-apps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.po-apps button { display: grid; justify-items: center; gap: 8px; padding: 14px 6px; border: 1px solid #d9d9d6; border-radius: 2px; background: #fff; color: #1a1a1a; font-size: 13px; font-weight: 600; transition: border-color .2s, transform .2s; }
+.po-apps button:hover:not(:disabled) { border-color: #1d6141; transform: translateY(-2px); }
+.po-row { display: flex; align-items: center; gap: 14px; width: 100%; padding: 14px 16px; border: 1px solid #d9d9d6; border-radius: 2px; background: #fff; color: #1a1a1a; text-align: left; }
+.po-row:hover:not(:disabled) { border-color: #1d6141; }
+.po-row > span:nth-child(2) { flex: 1; display: grid; gap: 2px; }
+.po-row b { font-size: 15px; }
+.po-row small { color: #6b6b66; font-size: 12.5px; }
+.po-ic { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 8px; background: #eef6f1; color: #1d6141; }
+.po-vpa { display: grid; gap: 8px; }
+.po-vpa label { font-size: 13px; font-weight: 700; color: var(--ink-2); }
+.po-vpa > div { display: flex; gap: 8px; }
+.po-vpa .input { flex: 1 1 auto; min-width: 0; height: 46px; border-radius: 2px; }
+.po-vpa .btn { flex: none; height: 46px; border-radius: 2px; white-space: nowrap; padding: 0 18px; }
+.po-card { display: grid; gap: 12px; padding: 18px; border: 1px solid #d9d9d6; border-radius: 2px; background: #fff; }
+.po-card p { margin: 0; font-size: 14px; color: #4a4a46; line-height: 1.5; }
+.po-cta { justify-self: start; display: inline-flex; align-items: center; gap: 8px; border-radius: 2px; padding: 12px 20px; }
+.po-fine { color: #6b6b66; font-size: 12px; line-height: 1.5; }
+.po-nets { display: flex; flex-wrap: wrap; gap: 8px; }
+.po-net { display: inline-grid; place-items: center; height: 30px; min-width: 50px; padding: 0 10px; border: 1px solid #e4e4e0; border-radius: 4px; background: #fff; font-style: normal; font-weight: 900; font-size: 13px; }
+.po-net.visa { color: #1a1f71; font-style: italic; letter-spacing: .02em; }
+.po-net.mc { display: inline-flex; gap: 0; }
+.po-net.mc span { width: 18px; height: 18px; border-radius: 50%; background: #eb001b; }
+.po-net.mc span + span { margin-left: -7px; background: #f79e1b; mix-blend-mode: multiply; }
+.po-net.rupay { color: #0b4ea2; font-style: italic; }
+.po-net.rupay b { color: #f37021; }
+.po-net.amex { color: #fff; background: #2e77bc; border-color: #2e77bc; }
+.po-net.diners { color: #004a97; }
+.po-popular { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.po-popular button { display: grid; justify-items: center; gap: 8px; padding: 14px 8px; border: 1px solid #d9d9d6; border-radius: 2px; background: #fff; color: #1a1a1a; font-size: 12.5px; font-weight: 600; text-align: center; }
+.po-popular button:hover:not(:disabled) { border-color: #1d6141; }
+.po-search { position: relative; }
+.po-search svg { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: #8a8a84; }
+.po-search .input { width: 100%; height: 44px; padding-left: 40px; border-radius: 2px; }
+.po-list { display: grid; gap: 6px; max-height: 340px; overflow-y: auto; padding-right: 2px; }
+.po-list button { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border: 1px solid #e4e4e0; border-radius: 2px; background: #fff; color: #1a1a1a; font-size: 14px; text-align: left; }
+.po-list button:hover:not(:disabled) { border-color: #1d6141; }
+.po-list button:disabled { opacity: .5; }
+.po-list button > span:nth-child(2) { flex: 1; display: grid; gap: 2px; font-weight: 600; }
+.po-list small { font-weight: 400; color: #6b6b66; font-size: 12px; }
+.po-empty { color: #6b6b66; font-size: 14px; padding: 10px 4px; }
+.po-emi { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.po-emi > div { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border: 1px solid #e4e4e0; border-radius: 2px; background: #fff; }
+.po-emi span { display: grid; font-size: 13px; }
+.po-emi small { color: #6b6b66; font-size: 11.5px; }
+/* status sheet */
+.po-status { position: relative; width: min(440px, calc(100vw - 32px)); display: grid; justify-items: center; gap: 10px; text-align: center; padding: 34px 28px 22px; border-radius: 2px; }
+.po-status h2 { margin: 4px 0 0; font-size: 22px; }
+.po-status p { margin: 0; color: #55554f; font-size: 14.5px; line-height: 1.5; max-width: 340px; }
+.po-anim { position: relative; display: grid; place-items: center; width: 86px; height: 86px; margin-bottom: 6px; border-radius: 50%; background: #eef6f1; color: #1d6141; }
+.po-anim img { width: 46px; height: 46px; object-fit: contain; animation: poBob 1.6s ease-in-out infinite; }
+.po-anim::before { content: ""; position: absolute; inset: -6px; border-radius: 50%; border: 3px solid transparent; border-top-color: #1d6141; border-right-color: #8fd3a9; animation: poSpin 1s linear infinite; }
+.po-anim.done::before { display: none; }
+.s-success .po-anim { background: #1d6141; color: #fff; animation: poPop .45s cubic-bezier(.2, 1.4, .4, 1); }
+.s-failed .po-anim, .s-cancelled .po-anim { background: #fdecec; color: #b42318; animation: poPop .45s cubic-bezier(.2, 1.4, .4, 1); }
+.s-expired .po-anim { background: #fff4e0; color: #b45309; }
+.po-wait { display: inline-flex; align-items: center; gap: 8px; margin-top: 4px; font-size: 13.5px; color: #1d6141; font-weight: 600; }
+.po-dot { width: 9px; height: 9px; border-radius: 50%; background: #1d6141; animation: poPulse 1.2s ease-in-out infinite; }
+.po-apps-row { display: flex; gap: 8px; }
+.po-secure { display: inline-flex; align-items: center; gap: 6px; margin-top: 6px; color: #8a8a84; font-size: 12px; }
+.po-status .po-cta { justify-self: center; }
+@keyframes poSpin { to { transform: rotate(360deg); } }
+@keyframes poBob { 50% { transform: translateY(-3px) scale(1.04); } }
+@keyframes poPulse { 50% { transform: scale(1.6); opacity: .35; } }
+@keyframes poPop { from { transform: scale(.6); opacity: 0; } }
+.m-upi .po-body { padding: 4px 16px 16px; }
+@media (max-width: 520px) {
+  .po-apps { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+  .po-apps button { padding: 10px 2px; font-size: 11.5px; }
+  .po-popular { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .po-emi { grid-template-columns: 1fr; }
+  .po-vpa .btn { padding: 0 14px; }
+}
+:root[data-theme="dark"] .po-apps button, :root[data-theme="dark"] .po-row, :root[data-theme="dark"] .po-card, :root[data-theme="dark"] .po-popular button, :root[data-theme="dark"] .po-list button, :root[data-theme="dark"] .po-emi > div { background: #151a17; border-color: #2a332e; color: #eef2ef; }
+:root[data-theme="dark"] .po-net { background: #fff; }
+.m-upi .po-vpa > div { display: flex !important; gap: 8px; }
+.m-upi .po-vpa .input { flex: 1 1 auto !important; width: auto !important; min-width: 0 !important; height: 46px; padding: 0 12px !important; }
+.m-upi .po-vpa button.btn { flex: 0 0 auto !important; width: auto !important; min-width: 0; display: inline-flex !important; justify-content: center; padding: 0 16px !important; height: 46px; border: 0 !important; border-radius: 2px !important; background: #04331f !important; color: #fff !important; box-shadow: none !important; }
+.m-upi .po-vpa button.btn:disabled { opacity: .45; }
+.m-upi .po-body .po-row { border: 1px solid #d9d9d6 !important; border-radius: 2px !important; padding: 12px 14px !important; }

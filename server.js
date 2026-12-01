@@ -3691,7 +3691,7 @@ app.post("/payments/payu/failure", async (req, res) => {
       body.error_Message || body.error || "Payment failed",
     );
     const webReturnFail = await paymentReturnUrl(body.txnid);
-    if (webReturnFail) return res.redirect(303, `${webReturnFail}${webReturnFail.includes("?") ? "&" : "?"}txnid=${encodeURIComponent(body.txnid || "")}&status=failed`);
+    if (webReturnFail) return res.redirect(303, `${webReturnFail}${webReturnFail.includes("?") ? "&" : "?"}txnid=${encodeURIComponent(body.txnid || "")}&status=${/cancel/i.test(String(body.unmappedstatus || body.field9 || "")) ? "cancelled" : "failed"}`);
     res.send(
       payuReturnHtml({
         verified,
@@ -4663,7 +4663,7 @@ async function paymentReturnUrl(txnid) {
 }
 const opp = require("./opportunity")(app, {
   pool, bcrypt, crypto, signJwt, verifyJwt, ticketResponse, isEventBookable, isUserActive,
-  payuConfig, makePayuHash, formatPayuAmount, cleanPayuText, savePaymentTransaction, saveAsset,
+  payuConfig, makePayuHash, formatPayuAmount, cleanPayuText, savePaymentTransaction, saveAsset, makePayuResponseHash,
 });
 
 const PORT = process.env.PORT || 3003;
