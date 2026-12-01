@@ -144,7 +144,6 @@ export default function Checkout() {
             <button className="btn btn-primary btn-block btn-lg" style={{ marginTop: 20 }} onClick={pay} disabled={busy}>
               {busy ? <><span className="spinner" /> {free ? 'Confirming…' : 'Processing payment…'}</> : free ? 'Confirm free booking' : `Pay ${fmtINR(totals.total)}`}
             </button>
-            <div className="secure"><Icon name="shield" size={14} /> 256-bit encrypted · Secured by PayU</div>
           </Summary>
         </aside>
       </div>

@@ -12,32 +12,43 @@ export const UPI_APPS = [
   { key: 'bhim', name: 'BHIM', icon: null, color: '#f47920', pkg: 'in.org.npci.upiapp', ios: 'upi://pay' },
 ];
 
-const WALLET_STYLE = {
-  PHONEPE: ['/pay/phonepe.svg', '#5f259f'], AMZPAY: [null, '#232f3e'], MOBIKWIK: [null, '#1e5bd8'],
-  LAZYPAY: [null, '#e8505b'], TWID: [null, '#111111'],
+// Official logos, hosted with the site: PayU bank code -> /banks/<IFSC prefix>.gif
+const BANK_LOGO = {
+  CABB: 'CNRB', SYNDB: 'CNRB', KEGBNB: 'CNRB', KGBNB: 'CNRB', SRSWT: 'SRCB', BOINB: 'BKID', BOICONB: 'BKID', KRVBC: 'KVBL', KRVB: 'KVBL',
+  UJJNB: 'UJVN', INOB: 'IOBA', PNBB: 'PUNB', CPNB: 'PUNB', UNIB: 'PUNB', OBCB: 'PUNB', SHIVANB: 'SMCB', PSBNB: 'PSIB', JANANB: 'JSFB',
+  '162B': 'KKBK', CSBN: 'CSBK', CBIB: 'CBIN', CUBB: 'CIUB', JSBNB: 'JSBP', IDBB: 'IBKL', IDBICORP: 'IBKL', IDFCNB: 'IDFB', BOMB: 'MAHB',
+  ADBB: 'UBIN', CRPB: 'UBIN', UBIB: 'UBIN', CSMSNB: 'COSB', INDB: 'IDIB', ALLB: 'IDIB', AUSFNB: 'AUBL', AUSFCNB: 'AUBL', UCOB: 'UCBA',
+  SVCNB: 'SVCB', SOIB: 'SIBL', INIB: 'INDB', KRKB: 'KARB', FEDB: 'FDRL', TMBB: 'TMBL', DCBB: 'DCBL', AIRNB: 'AIRP', DSHB: 'DEUT',
+  JAKB: 'JAKA', BANDNB: 'BDBL', YESB: 'YESB', RBLNB: 'RATN', DLSB: 'DLXB',
+  // EMI issuers
+  SCB: 'SCBL', ESFB: 'ESFB', AXIS: 'UTIB', DBS: 'DBSS', ICICI: 'ICIC', YES: 'YESB', HSBC: 'HSBC', IDFC: 'IDFB', BOB: 'BARB', KOTAK: 'KKBK',
+  RBL: 'RATN', CANARA: 'CNRB', FDRL: 'FDRL', IDBI: 'IBKL', AUSF: 'AUBL', HDFC: 'HDFC', SBI: 'SBIN', AMEX: 'AMEX',
 };
 const POPULAR_NB = ['162B', 'PNBB', 'CABB', 'UBIB', 'IDFCNB', 'INIB', 'YESB', 'BOINB', 'FEDB', 'INDB', 'CBIB', 'BOMB'];
-const BANK_COLORS = ['#04331f', '#1d4ed8', '#b45309', '#7c3aed', '#be123c', '#0f766e', '#334155', '#a16207'];
-const mono = (t) => String(t || '?').replace(/\(.*?\)/g, '').split(/\s+/).filter((w) => /^[A-Za-z]/.test(w) && !/^(of|and|the|bank|ltd\.?)$/i.test(w)).map((w) => w[0]).slice(0, 2).join('').toUpperCase() || String(t)[0];
-const colorOf = (c) => BANK_COLORS[[...String(c)].reduce((a, ch) => a + ch.charCodeAt(0), 0) % BANK_COLORS.length];
+const PROVIDER_LOGO = { PHONEPE: '/pay/phonepe-logo.svg', AMZPAY: '/pay/amazonpay.svg', MOBIKWIK: '/pay/mobikwik.png', LAZYPAY: '/pay/lazypay.svg' };
+export const EMI_NAMES = { SCB: 'Standard Chartered', ESFB: 'Equitas SFB', AXIS: 'Axis Bank', DBS: 'DBS Bank', ICICI: 'ICICI Bank', ONEC: 'OneCard', YES: 'Yes Bank', HSBC: 'HSBC', IDFC: 'IDFC FIRST Bank', BOB: 'Bank of Baroda', KOTAK: 'Kotak Mahindra Bank', RBL: 'RBL Bank', CANARA: 'Canara Bank', FDRL: 'Federal Bank', IDBI: 'IDBI Bank', AUSF: 'AU Small Finance Bank', HDFC: 'HDFC Bank', SBI: 'SBI', AMEX: 'American Express' };
 
-export function Logo({ code, title, icon, color, size = 32 }) {
-  const [src, col] = icon !== undefined ? [icon, color] : (WALLET_STYLE[code] || [null, colorOf(code)]);
+const BankGlyph = () => (
+  <svg viewBox="0 0 24 24" width="60%" height="60%" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M3 10l9-6 9 6" /><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8" /><path d="M3 20h18" />
+  </svg>
+);
+
+export function Logo({ code, wide = false, size = 32 }) {
+  const src = PROVIDER_LOGO[code] || (BANK_LOGO[code] ? `/banks/${BANK_LOGO[code]}.gif` : null);
+  const wordmark = !!PROVIDER_LOGO[code];
   return (
-    <span className="po-logo" style={{ '--c': col, width: size, height: size }}>
-      {src ? <img src={src} alt="" /> : <b>{mono(title)}</b>}
+    <span className={`po-logo${wordmark && wide ? ' wide' : ''}`} style={wordmark && wide ? { height: size } : { width: size, height: size }}>
+      {src ? <img src={src} alt="" loading="lazy" /> : code === 'TWID' ? <Icon name="gift" size={Math.round(size * 0.55)} /> : <BankGlyph />}
     </span>
   );
 }
 
 export function CardNets({ nets = ['visa', 'mastercard', 'rupay'] }) {
+  const files = { visa: '/pay/visa.svg', mastercard: '/pay/mastercard.svg', rupay: '/pay/rupay.svg', amex: '/pay/amex.gif' };
   return (
     <span className="po-nets" aria-label={`Accepted: ${nets.join(', ')}`}>
-      {nets.includes('visa') && <i className="po-net visa">VISA</i>}
-      {nets.includes('mastercard') && <i className="po-net mc"><span /><span /></i>}
-      {nets.includes('rupay') && <i className="po-net rupay">Ru<b>Pay</b></i>}
-      {nets.includes('amex') && <i className="po-net amex">AMEX</i>}
-      {nets.includes('diners') && <i className="po-net diners">Diners</i>}
+      {nets.filter((n) => files[n]).map((n) => <i key={n} className="po-net"><img src={files[n]} alt={n} /></i>)}
     </span>
   );
 }
@@ -97,7 +108,7 @@ export function MethodBody({ method, methods, busy, disabled, onPay }) {
             <div className="po-popular">
               {popular.map((b) => (
                 <button key={b.code} type="button" disabled={off || !b.up} onClick={() => onPay({ pg: 'NB', bankcode: b.code, label: b.title })}>
-                  <Logo code={b.code} title={b.title} size={36} /><span>{b.title.replace(/ Bank$/, '')}</span>
+                  <Logo code={b.code} size={36} /><span>{b.title.replace(/ Bank$/, '')}</span>
                 </button>
               ))}
             </div>
@@ -107,7 +118,7 @@ export function MethodBody({ method, methods, busy, disabled, onPay }) {
         <div className="po-list">
           {list.map((b) => (
             <button key={b.code} type="button" disabled={off || !b.up} onClick={() => onPay({ pg: 'NB', bankcode: b.code, label: b.title })}>
-              <Logo code={b.code} title={b.title} size={30} /><span>{b.title}{!b.up && <small>Temporarily unavailable</small>}</span><Icon name="chevR" size={15} />
+              <Logo code={b.code} size={30} /><span>{b.title}{!b.up && <small>Temporarily unavailable</small>}</span><Icon name="chevR" size={15} />
             </button>
           ))}
           {!list.length && <p className="po-empty">No bank matches “{q}”.</p>}
@@ -123,7 +134,7 @@ export function MethodBody({ method, methods, busy, disabled, onPay }) {
         <div className="po-list">
           {items.map((w) => (
             <button key={w.code} type="button" disabled={off || !w.up} onClick={() => onPay({ pg, bankcode: w.code, label: w.title })}>
-              <Logo code={w.code} title={w.title} size={34} />
+              <Logo code={w.code} wide size={34} />
               <span>{w.title}<small>{method === 'paylater' ? 'Buy now, pay later' : method === 'rewards' ? 'Use credit card reward points' : 'Pay from your wallet balance'}{!w.up && ' · temporarily unavailable'}</small></span>
               <Icon name="chevR" size={15} />
             </button>
@@ -139,7 +150,7 @@ export function MethodBody({ method, methods, busy, disabled, onPay }) {
         <p className="po-label">Credit card EMI available from</p>
         <div className="po-emi">
           {banks.slice(0, 12).map((b) => (
-            <div key={b.bank}><Logo code={b.bank} title={b.bank} size={30} /><span><b>{b.bank}</b><small>{[...new Set(b.plans.map((p) => parseInt(p.title, 10)).filter(Boolean))].sort((x, y) => x - y).join(', ')} months</small></span></div>
+            <div key={b.bank}><Logo code={b.bank} size={30} /><span><b>{EMI_NAMES[b.bank] || b.bank}</b><small>{[...new Set(b.plans.map((p) => parseInt(p.title, 10)).filter(Boolean))].sort((x, y) => x - y).join(', ')} months</small></span></div>
           ))}
         </div>
         <button type="button" className="btn btn-primary po-cta" disabled={off} onClick={() => onPay({ pg: 'EMI' })}><Icon name="lock" size={16} /> Choose EMI plan &amp; pay</button>
@@ -196,7 +207,6 @@ export function PayStatus({ st, onClose, onCancel, now }) {
           <span className="po-wait">Waiting for payment{st.expiresAt ? <> · expires in <b>{Math.floor(left / 60)}:{String(left % 60).padStart(2, '0')}</b></> : '…'}</span>
         )}
         {final && st.stage !== 'success' && <button type="button" className="btn btn-primary po-cta" onClick={onClose}>Try again</button>}
-        <small className="po-secure"><Icon name="shield" size={13} /> Secured by BEE-OAK · 256-bit encryption</small>
       </div>
     </div>
   );

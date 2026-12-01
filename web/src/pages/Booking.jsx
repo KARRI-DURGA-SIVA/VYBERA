@@ -336,7 +336,6 @@ export default function Booking({ mode = 'select' }) {
               <div className="m-pay-note">
                 <b>Note</b>
                 <ol><li>Tickets once booked can’t be exchanged or refunded unless the event is cancelled.</li><li>Carry a valid photo ID. Your QR ticket appears instantly in My Bookings.</li></ol>
-                <span><Icon name="shield" size={14} /> {IS_SANDBOX ? 'Sandbox mode: payment is simulated.' : 'Secure payments · 256-bit encryption'}</span>
               </div>
             </div>
           )}
@@ -355,7 +354,6 @@ export default function Booking({ mode = 'select' }) {
                 <div className="bk2-pay-body">
                   <h4>{(METHODS.find((m) => m.key === method) || {}).label || 'Payment'}</h4>
                   {methods && <MethodBody method={method} methods={methods} busy={busy} disabled={!tier} onPay={pay} />}
-                  <p className="bk2-pay-note"><Icon name="shield" size={14} /> {IS_SANDBOX ? 'Sandbox mode: payment is simulated.' : 'Secure payments · 256-bit encryption'}</p>
                   <p className="bk2-pay-note">Tickets can’t be exchanged or refunded unless the event is cancelled. Carry a valid photo ID.</p>
                 </div>
               </div>
