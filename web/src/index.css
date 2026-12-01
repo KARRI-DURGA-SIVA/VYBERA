@@ -3739,3 +3739,19 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .etk-close:hover { background: #e2f0e7; transform: translateY(-50%) rotate(90deg); }
 .etk-close, .etk-close:hover { border: 0 !important; background: none !important; border-radius: 0; width: 32px; height: 32px; color: var(--ink); }
 .etk-close:hover { opacity: .7; }
+/* Payment page: UPI ID, wallet logos, payment stages */
+.bk2-vpa { margin-top: 16px; display: grid; gap: 8px; }
+.bk2-vpa label { font-size: 13.5px; font-weight: 600; color: var(--ink-2); }
+.bk2-vpa > div { display: flex; gap: 8px; }
+.bk2-vpa .input { flex: 1; min-width: 0; border-radius: 2px; }
+.bk2-vpa .btn { border-radius: 2px; white-space: nowrap; }
+.bk2-vpa.m { padding: 12px 4px 4px; }
+.bk2-banks .upi-logo { width: 28px; height: 28px; }
+.wl-txt { color: #fff; font-size: 14px; font-weight: 800; }
+.qr-pay-collect { display: grid; place-items: center; width: 140px; height: 140px; margin: 0 auto; color: #1d6141; background: #eef6f1; border-radius: 50%; }
+.qr-pay-wait.ok { color: #1d6141; font-weight: 700; }
+.m-upi-apps .bk2-vpa > div { display: flex; gap: 8px; }
+.m-upi-apps .bk2-vpa .input { flex: 1 1 auto; width: auto; min-width: 0; height: 44px; padding: 0 12px; }
+.m-upi-apps .bk2-vpa button.btn { flex: 0 0 auto; width: auto; display: inline-flex; justify-content: center; padding: 0 18px; height: 44px; border: 0; border-radius: 2px; background: var(--brand, #04331f); color: #fff; font-weight: 700; box-shadow: none; }
+.m-upi-apps .bk2-vpa button.btn:disabled { opacity: .45; }
+.m-upi-apps .bk2-vpa button.btn { min-width: 76px; }

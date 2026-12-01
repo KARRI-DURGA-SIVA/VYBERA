@@ -347,7 +347,7 @@ export const startBooking = ({ eventId, tierName, qty, staffCode, buyer }) =>
 export const confirmBooking = (id) => v2(`/v2/bookings/${encodeURIComponent(id)}/confirm`, { method: 'POST', token: buyerToken() });
 
 // Payment for a booking hold or staff purchase (txnid = its id). Amount is decided by the server.
-export const startPayment = (txnid, token, returnUrl, opts = {}) => v2('/v2/payments/start', { method: 'POST', token, body: { txnid, returnUrl, ...(opts.intent ? { intent: true } : {}), ...(opts.bankcode ? { pg: 'NB', bankcode: opts.bankcode } : {}) } });
+export const startPayment = (txnid, token, returnUrl, opts = {}) => v2('/v2/payments/start', { method: 'POST', token, body: { txnid, returnUrl, ...(opts.intent ? { intent: true } : {}), ...(opts.bankcode ? { pg: opts.pg || 'NB', bankcode: opts.bankcode } : {}), ...(opts.pg === 'CARD' ? { pg: 'CARD' } : {}), ...(opts.vpa ? { vpa: opts.vpa } : {}) } });
 export const verifyPayment = (txnid, token) => v2(`/v2/payments/${encodeURIComponent(txnid)}/verify`, { method: 'POST', token });
 
 // Android app: open a UPI app directly (cordova-plugin-native-upi). Resolves when the user returns.

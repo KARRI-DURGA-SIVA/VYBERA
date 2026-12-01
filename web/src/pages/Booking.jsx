@@ -57,14 +57,18 @@ const METHODS = [
   { key: 'upi', label: 'Pay by any UPI app', ic: 'qr', title: 'Pay by any UPI app', items: [['qr', 'Scan QR or pay with UPI ID', 'GPay, PhonePe, Paytm, BHIM and all UPI apps']] },
   { key: 'card', label: 'Debit / Credit card', ic: 'card', title: 'Debit / Credit card', items: [['card', 'Visa, Mastercard, RuPay, Amex', 'Card details are entered on a secure, encrypted page']] },
   { key: 'nb', label: 'Net banking', ic: 'globe', title: 'Net banking', items: [['globe', 'All major Indian banks', 'SBI, HDFC, ICICI, Axis, Kotak and more']] },
-  { key: 'wallet', label: 'Mobile wallets', ic: 'phone', title: 'Mobile wallets', items: [['phone', 'Paytm, PhonePe, Amazon Pay', 'Pay from your wallet balance']] },
+  { key: 'wallet', label: 'Mobile wallets', ic: 'phone', title: 'Mobile wallets', items: [['phone', 'PhonePe, Amazon Pay, MobiKwik', 'Pay from your wallet balance']] },
 ];
 const UPI_APPS = [
   { key: 'phonepe', name: 'PhonePe', icon: '/pay/phonepe.svg', color: '#5f259f', pkg: 'com.phonepe.app' },
   { key: 'paytm', name: 'Paytm', icon: '/pay/paytm.svg', color: '#00baf2', pkg: 'net.one97.paytm' },
   { key: 'gpay', name: 'Google Pay', icon: '/pay/googlepay.svg', color: '#1a73e8', pkg: 'com.google.android.apps.nbu.paisa.user' },
 ];
+const WALLETS = [['PHONEPE', 'PhonePe', '/pay/phonepe.svg', '#5f259f'], ['AMZPAY', 'Amazon Pay', null, '#232f3e'], ['MOBIKWIK', 'MobiKwik', null, '#1e5bd8']];
 const BANKS = [['SBIB', 'State Bank of India'], ['HDFB', 'HDFC Bank'], ['ICIB', 'ICICI Bank'], ['AXIB', 'Axis Bank'], ['162B', 'Kotak Mahindra Bank'], ['PNBB', 'Punjab National Bank'], ['BOIB', 'Bank of India'], ['CABB', 'Canara Bank'], ['UBIB', 'Union Bank of India'], ['YESB', 'Yes Bank'], ['IDBB', 'IDBI Bank'], ['INDB', 'Indian Bank']];
+function WalletLogo({ icon, color, name }) {
+  return <span className="upi-logo" style={{ '--upi': color }}>{icon ? <img src={icon} alt="" /> : <b className="wl-txt">{name[0]}</b>}</span>;
+}
 const initials = (n) => String(n || '?').split(/\s+/).map((p) => p[0]).slice(0, 2).join('').toUpperCase();
 
 // "✎ 1 Ticket" button that turns into an in-place − n + stepper (min → max the buyer may take).
@@ -113,6 +117,8 @@ export default function Booking({ mode = 'select' }) {
   const [upiApp, setUpiApp] = useState(null);
   const [payNote, setPayNote] = useState('');
   const [qrPay, setQrPay] = useState(null);
+  const [vpa, setVpa] = useState('');
+  const [mOpen, setMOpen] = useState('');
   const [errors, setErrors] = useState({});
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState('');
@@ -189,13 +195,24 @@ export default function Booking({ mode = 'select' }) {
         if (hold.booking) { done(hold.booking, 'Your free pass is confirmed'); return; }
         const viaApp = !!(app?.pkg && canPayUpiNative());
         const wantQr = !!opts.qr && !viaApp;
-        const p = await startPayment(hold.bookingId, session.token(), appUrl('/payment/return'), { intent: viaApp || wantQr, bankcode: opts.bankcode });
-        if (p.mode === 'intent' && wantQr) {
-          // Desktop UPI: show the payment QR on our own page, then confirm and issue the ticket.
-          setQrPay({ src: await QRCode.toDataURL(p.intentUrl, { width: 260, margin: 1, color: { dark: '#0b2a1c', light: '#ffffff' } }), amount: hold.total });
+        setPayNote('Initiating payment…');
+        const p = await startPayment(hold.bookingId, session.token(), appUrl('/payment/return'), { intent: viaApp || wantQr, bankcode: opts.bankcode, pg: opts.pg, vpa: opts.vpa });
+        setPayNote('');
+        if ((p.mode === 'intent' && wantQr) || p.mode === 'collect') {
+          // UPI QR / UPI ID: wait on our own page, verify with PayU, then issue the ticket.
+          const src = p.mode === 'collect' ? null : await QRCode.toDataURL(p.intentUrl, { width: 260, margin: 1, color: { dark: '#0b2a1c', light: '#ffffff' } });
+          const box = { src, vpa: p.vpa, amount: hold.total, stage: 'waiting' };
+          setQrPay(box);
           const st = await waitForPayment(hold.bookingId, session.token(), { tries: 100, every: 3000 });
+          if (st === 'success') {
+            setQrPay({ ...box, stage: 'verifying' });
+            const r = await confirmBooking(hold.bookingId);
+            setQrPay({ ...box, stage: 'success' });
+            await new Promise((res) => setTimeout(res, 900));
+            setQrPay(null);
+            done(r.booking, 'Payment successful — enjoy the show!'); return;
+          }
           setQrPay(null);
-          if (st === 'success') { const r = await confirmBooking(hold.bookingId); done(r.booking, 'Payment successful — enjoy the show!'); return; }
           setFailure(st === 'failed' ? 'Payment failed or was cancelled. No money was taken — you can try again.' : 'We haven’t received the payment yet. If money was debited, your ticket will appear in My Bookings shortly.');
           setBusy(false); return;
         }
@@ -218,7 +235,7 @@ export default function Booking({ mode = 'select' }) {
       if (!free) await new Promise((r) => setTimeout(r, 1200));
       const booking = await createBooking({ event: ev, tier, qty: q, buyer: b, user, payment: free ? { gateway: 'Free', status: 'Success' } : { gateway: 'PayU (sandbox)', method, status: 'Success' } });
       done(booking, free ? 'Your free pass is confirmed' : 'Payment successful — enjoy the show!');
-    } catch (err) { setFailure(err.message || 'Payment could not start'); setBusy(false); }
+    } catch (err) { setPayNote(''); setFailure(err.message || 'Payment could not start'); setBusy(false); }
   };
 
   const simulate = async (outcome) => {
@@ -323,15 +340,38 @@ export default function Booking({ mode = 'select' }) {
                             {busy && upiApp?.key === a.key ? <span className="spinner dark" /> : <Icon name="chevR" size={16} />}
                           </button>
                         ))}
+                        <form className="bk2-vpa m" onSubmit={(e) => { e.preventDefault(); setMethod('upi'); pay(null, { vpa }); }}>
+                          <label htmlFor="bk-vpa-m">Or pay with your UPI ID</label>
+                          <div><input id="bk-vpa-m" className="input" placeholder="name@okhdfcbank" value={vpa} onChange={(e) => setVpa(e.target.value.trim())} autoComplete="off" spellCheck={false} /><button className="btn btn-primary" disabled={busy || !tier || !/^[\w.-]{2,}@[a-zA-Z][\w.-]+$/.test(vpa)}>Pay</button></div>
+                        </form>
                       </div>
                     )}
                   </div>
                 ) : (
-                  <button key={m.key} type="button" onClick={() => { setMethod(m.key); setUpiApp(null); pay(); }} disabled={busy || !tier}>
+                  m.key === 'card' ? (
+                  <button key={m.key} type="button" onClick={() => { setMethod(m.key); setUpiApp(null); pay(null, { pg: 'CARD' }); }} disabled={busy || !tier}>
                     <span className="m-pay-ic"><Icon name={m.ic} size={20} /></span>
                     <span><b>{m.label}</b><small>{m.items[0][2]}</small></span>
                     <Icon name="chevR" size={18} />
                   </button>
+                  ) : (
+                  <div key={m.key} className={`m-upi${mOpen === m.key ? ' open' : ''}`}>
+                    <button type="button" onClick={() => setMOpen((o) => (o === m.key ? '' : m.key))} disabled={busy || !tier} aria-expanded={mOpen === m.key}>
+                      <span className="m-pay-ic"><Icon name={m.ic} size={20} /></span>
+                      <span><b>{m.label}</b><small>{m.items[0][2]}</small></span>
+                      <Icon name="chevR" size={18} />
+                    </button>
+                    {mOpen === m.key && (
+                      <div className="m-upi-apps">
+                        {(m.key === 'wallet' ? WALLETS.map(([c, n, i, col]) => [c, n, <WalletLogo key="l" icon={i} color={col} name={n} />]) : BANKS.map(([c, n]) => [c, n, <span key="l" className="m-pay-ic"><Icon name="globe" size={18} /></span>])).map(([code, name, logo]) => (
+                          <button key={code} type="button" disabled={busy} onClick={() => { setMethod(m.key); pay(null, { pg: m.key === 'wallet' ? 'CASH' : 'NB', bankcode: code }); }}>
+                            {logo}<b>{name}</b><Icon name="chevR" size={16} />
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                  )
                 )))}
               </div>
               {payNote && <div className="alert ok" style={{ margin: '12px 16px 0' }}><span className="spinner dark" />{payNote}</div>}
@@ -362,13 +402,26 @@ export default function Booking({ mode = 'select' }) {
                         <button key={code} type="button" onClick={() => pay(null, { bankcode: code })} disabled={busy || !tier}><Icon name="globe" size={18} /><span>{name}</span><Icon name="chevR" size={16} /></button>
                       ))}
                     </div>
+                  ) : method === 'wallet' ? (
+                    <div className="bk2-banks">
+                      {WALLETS.map(([code, name, icon, color]) => (
+                        <button key={code} type="button" onClick={() => pay(null, { pg: 'CASH', bankcode: code })} disabled={busy || !tier}><WalletLogo icon={icon} color={color} name={name} /><span>{name}</span><Icon name="chevR" size={16} /></button>
+                      ))}
+                    </div>
                   ) : pm.items.map(([ic, t, d]) => (
-                    <button key={t} type="button" className="bk2-pay-opt" onClick={() => pay(null, { qr: method === 'upi' })} disabled={busy || !tier}>
+                    <button key={t} type="button" className="bk2-pay-opt" onClick={() => pay(null, method === 'upi' ? { qr: true } : { pg: 'CARD' })} disabled={busy || !tier}>
                       <Icon name={ic} size={24} />
                       <span><b>{t}</b><small>{d}</small></span>
                       <Icon name="chevR" size={18} />
                     </button>
                   ))}
+                  {method === 'upi' && (
+                    <form className="bk2-vpa" onSubmit={(e) => { e.preventDefault(); pay(null, { vpa }); }}>
+                      <label htmlFor="bk-vpa">Or pay with your UPI ID</label>
+                      <div><input id="bk-vpa" className="input" placeholder="name@okhdfcbank" value={vpa} onChange={(e) => setVpa(e.target.value.trim())} autoComplete="off" spellCheck={false} /><button className="btn btn-primary" disabled={busy || !tier || !/^[\w.-]{2,}@[a-zA-Z][\w.-]+$/.test(vpa)}>Verify &amp; pay</button></div>
+                    </form>
+                  )}
+                  {payNote && <div className="alert ok"><span className="spinner dark" />{payNote}</div>}
                   <p className="bk2-pay-note"><Icon name="shield" size={14} /> {IS_SANDBOX ? 'Sandbox mode: payment is simulated.' : 'Secure payments · 256-bit encryption'}</p>
                   <p className="bk2-pay-note">Tickets can’t be exchanged or refunded unless the event is cancelled. Carry a valid photo ID.</p>
                 </div>
@@ -441,10 +494,12 @@ export default function Booking({ mode = 'select' }) {
         <div className="modal-scrim">
           <div className="modal qr-pay" role="dialog" aria-modal="true" aria-label="Scan to pay">
             <button type="button" className="qr-x" onClick={() => { setQrPay(null); setBusy(false); }} aria-label="Close"><Icon name="x" size={20} /></button>
-            <h2>Authorize payment with your app</h2>
-            <p>Scan this QR code using your preferred UPI app and follow the instructions to pay {fmtINR(qrPay.amount)}.</p>
-            <span className="qr-pay-box"><img src={qrPay.src} alt="UPI payment QR code" /></span>
-            <span className="qr-pay-wait"><span className="spinner dark" /> Waiting for payment…</span>
+            <h2>{qrPay.src ? 'Authorize payment with your app' : 'Approve the request in your UPI app'}</h2>
+            {qrPay.src
+              ? <p>Scan this QR code using your preferred UPI app and follow the instructions to pay {fmtINR(qrPay.amount)}.</p>
+              : <p>We sent a payment request of {fmtINR(qrPay.amount)} to <b>{qrPay.vpa}</b>. Open your UPI app, check the request and enter your UPI PIN.</p>}
+            {qrPay.src ? <span className="qr-pay-box"><img src={qrPay.src} alt="UPI payment QR code" /></span> : <span className="qr-pay-box qr-pay-collect"><Icon name="phone" size={42} /></span>}
+            <span className={`qr-pay-wait${qrPay.stage === 'success' ? ' ok' : ''}`}>{qrPay.stage === 'success' ? <Icon name="check" size={16} /> : <span className="spinner dark" />} {qrPay.stage === 'verifying' ? 'Verifying transaction…' : qrPay.stage === 'success' ? 'Payment successful' : 'Waiting for payment…'}</span>
             <small>UPI is supported in multiple apps</small>
             <span className="qr-pay-apps">{UPI_APPS.map((a) => <i key={a.key} style={{ background: a.color }}><img src={a.icon} alt="" /></i>)}</span>
           </div>

@@ -760,6 +760,33 @@ module.exports = function opportunity(app, deps) {
     if (req.body.pg === "NB" && NB_BANKS.includes(String(req.body.bankcode))) {
       return res.json({ mode: "payu", action: payuConfig.action, fields: { ...fields, pg: "NB", bankcode: String(req.body.bankcode) } });
     }
+    // Cards: PayU's secure card form only (no other options shown). Card data never touches our servers.
+    if (req.body.pg === "CARD") {
+      return res.json({ mode: "payu", action: payuConfig.action, fields: { ...fields, enforce_paymethod: "creditcard|debitcard" } });
+    }
+    // Wallets enabled on this PayU account: straight to the wallet's own page.
+    const WALLETS = ["PHONEPE", "AMZPAY", "MOBIKWIK"];
+    if (req.body.pg === "CASH" && WALLETS.includes(String(req.body.bankcode))) {
+      return res.json({ mode: "payu", action: payuConfig.action, fields: { ...fields, pg: "CASH", bankcode: String(req.body.bankcode) } });
+    }
+    // UPI ID (collect): PayU sends a payment request to the customer's UPI app; we poll /verify.
+    if (req.body.vpa) {
+      const vpa = String(req.body.vpa).trim().toLowerCase();
+      if (!/^[a-z0-9._-]{2,256}@[a-z][a-z0-9.-]{1,64}$/.test(vpa)) return fail(res, 400, "Enter a valid UPI ID, like name@okhdfcbank");
+      const ip = String(req.headers["x-forwarded-for"] || "").split(",")[0].trim() || String(req.socket.remoteAddress || "127.0.0.1").replace(/^::ffff:/, "");
+      const r = await fetch(payuConfig.action, {
+        method: "POST",
+        headers: { Accept: "application/json", "Content-Type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams({ ...fields, pg: "UPI", bankcode: "UPI", vpa, txn_s2s_flow: "4", s2s_client_ip: ip, s2s_device_info: String(req.get("user-agent") || "BEE-OAK").slice(0, 255) }),
+      });
+      let data = {}; try { data = JSON.parse(await r.text()); } catch { data = {}; }
+      const meta = data.metaData || data.metadata || {};
+      if (!r.ok || String(meta.txnStatus || "").toLowerCase() === "failed") {
+        await savePaymentTransaction(fields, "Failed", false, meta.message || meta.statusCode || "UPI collect failed");
+        return fail(res, 400, "This UPI ID could not be reached. Check it and try again, or scan the QR instead.");
+      }
+      return res.json({ mode: "collect", txnid: fields.txnid, vpa });
+    }
     if (req.body.intent === true) {
       const ip = String(req.headers["x-forwarded-for"] || "").split(",")[0].trim() || String(req.socket.remoteAddress || "127.0.0.1").replace(/^::ffff:/, "");
       const r = await fetch(payuConfig.action, {
