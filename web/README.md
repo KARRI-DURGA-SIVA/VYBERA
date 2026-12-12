@@ -9,6 +9,12 @@ npm run dev          # http://localhost:5174
 npm run test:e2e     # drives Chrome through every page + full booking flow (dev server must be running)
 ```
 
+## Deploy to Vercel (sandbox checkout)
+
+Import the repository into Vercel with the repository root as the project root. The root `vercel.json` installs and
+builds this web app with `VITE_WRITE_MODE=sandbox`, so bookings and payments are browser simulations and no payment
+credentials are required. Do not add `VITE_WRITE_MODE=live`, `PAYU_KEY`, or `PAYU_SALT` to the Vercel project.
+
 ## Data
 - **Events** are always read live from `VITE_API_BASE` (default `https://vybera.onrender.com`).
 - **`VITE_WRITE_MODE`** in `.env.local`:
