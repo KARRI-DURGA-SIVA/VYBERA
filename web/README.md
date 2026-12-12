@@ -15,6 +15,9 @@ Import the repository into Vercel with the repository root as the project root. 
 builds this web app with `VITE_WRITE_MODE=sandbox`, so bookings and payments are browser simulations and no payment
 credentials are required. Do not add `VITE_WRITE_MODE=live`, `PAYU_KEY`, or `PAYU_SALT` to the Vercel project.
 
+Vercel settings: Framework Preset `Other`, Root Directory `./`. Leave the install, build and output fields unchanged
+so Vercel uses the commands from `vercel.json`.
+
 ## Data
 - **Events** are always read live from `VITE_API_BASE` (default `https://vybera.onrender.com`).
 - **`VITE_WRITE_MODE`** in `.env.local`:
