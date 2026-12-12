@@ -11,11 +11,11 @@ npm run test:e2e     # drives Chrome through every page + full booking flow (dev
 
 ## Deploy to Vercel (sandbox checkout)
 
-Import the repository into Vercel with the repository root as the project root. The root `vercel.json` installs and
-builds this web app with `VITE_WRITE_MODE=sandbox`, so bookings and payments are browser simulations and no payment
-credentials are required. Do not add `VITE_WRITE_MODE=live`, `PAYU_KEY`, or `PAYU_SALT` to the Vercel project.
+Import the repository into Vercel with `web` as the project Root Directory. The root `vercel.json` installs and builds
+this web app with `VITE_WRITE_MODE=sandbox`, so bookings and payments are browser simulations and no payment credentials
+are required. Do not add `VITE_WRITE_MODE=live`, `PAYU_KEY`, or `PAYU_SALT` to the Vercel project.
 
-Vercel settings: Framework Preset `Other`, Root Directory `./`. Leave the install, build and output fields unchanged
+Vercel settings: Framework Preset `Vite`, Root Directory `web`. Leave the install, build and output fields unchanged
 so Vercel uses the commands from `vercel.json`.
 
 ## Data
