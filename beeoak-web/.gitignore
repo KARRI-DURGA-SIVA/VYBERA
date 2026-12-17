@@ -1,0 +1,9 @@
+node_modules
+dist
+dist-creator
+dist-staff
+dist-portal
+e2e/shots
+.env.local
+e2e/.last-api-run.json
+scripts/*.log
