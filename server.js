@@ -1151,8 +1151,18 @@ app.get("/google-auth-success", (req, res) => {
 </body></html>`);
 });
 
-// OPEN HTML PAGE
+// API landing page on Vercel. The legacy HTML page is retained only for the
+// existing local/long-running server deployment; Creator and Staff frontends
+// are separate Vercel projects.
 app.get("/", (req, res) => {
+  if (process.env.VERCEL) {
+    return res.json({
+      ok: true,
+      service: "BEE-OAK API",
+      applications: ["creator", "staff", "bookings", "subscriptions"],
+      health: "/health",
+    });
+  }
   res.set(
     "Cache-Control",
     "no-store, no-cache, must-revalidate, proxy-revalidate",
@@ -1163,6 +1173,9 @@ app.get("/", (req, res) => {
 });
 
 app.get("/vybera_26.html", (req, res) => {
+  if (process.env.VERCEL) {
+    return res.status(404).json({ error: "Frontend is deployed separately" });
+  }
   res.set(
     "Cache-Control",
     "no-store, no-cache, must-revalidate, proxy-revalidate",
