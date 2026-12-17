@@ -20,7 +20,11 @@ process.on("uncaughtException", (err) => {
 
 const app = express();
 const appHtmlPath = path.join(__dirname, "vybera_26.html");
-const uploadsDir = path.join(__dirname, "uploads");
+// Vercel deployments are read-only except for /tmp. Production uploads should
+// use R2 (configured below); /tmp is only a short-lived fallback.
+const uploadsDir = process.env.VERCEL
+  ? path.join("/tmp", "beeoak-uploads")
+  : path.join(__dirname, "uploads");
 fs.mkdirSync(uploadsDir, { recursive: true });
 
 const corsOptions = {
@@ -4667,6 +4671,12 @@ const opp = require("./opportunity")(app, {
 });
 
 const PORT = process.env.PORT || 3003;
-app.listen(PORT, () => {
-  console.log(`Server running on port ${PORT}`);
-});
+if (require.main === module && !process.env.VERCEL) {
+  app.listen(PORT, () => {
+    console.log(`Server running on port ${PORT}`);
+  });
+}
+
+// Vercel detects this CommonJS export and runs the complete Express API as one
+// Fluid compute function. Local/Render starts still use `node server.js`.
+module.exports = app;
