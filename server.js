@@ -19,6 +19,7 @@ process.on("uncaughtException", (err) => {
 });
 
 const app = express();
+app.set("trust proxy", 1);
 const appHtmlPath = path.join(__dirname, "vybera_26.html");
 // Vercel deployments are read-only except for /tmp. Production uploads should
 // use R2 (configured below); /tmp is only a short-lived fallback.
@@ -1197,6 +1198,39 @@ app.get("/health", async (req, res) => {
     res.status(500).json({ ok: false, database: "error", error: err.message });
   }
 });
+
+const publicSiteUrl = (req) => {
+  const configured = String(process.env.PAYU_CALLBACK_BASE || "").trim().replace(/\/$/, "");
+  if (configured) return configured;
+  const protocol = req.secure ? "https" : req.protocol;
+  return `${protocol}://${req.get("host")}`;
+};
+
+app.get("/payments/payu/readiness", (req, res) => {
+  const callbackBase = publicSiteUrl(req);
+  const production = (process.env.PAYU_ENV || "test").toLowerCase() === "production";
+  const httpsCallbacks = callbackBase.startsWith("https://");
+  const configured = Boolean(process.env.PAYU_KEY && process.env.PAYU_SALT);
+  res.status(configured && (!production || httpsCallbacks) ? 200 : 503).json({
+    ok: configured && (!production || httpsCallbacks),
+    environment: production ? "production" : "test",
+    credentials: configured ? "configured" : "missing",
+    callbackBase,
+    successUrl: `${callbackBase}/payments/payu/success`,
+    failureUrl: `${callbackBase}/payments/payu/failure`,
+  });
+});
+
+const policyPage = (title, body) => `<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${title} | BLAK Tickets</title><style>body{max-width:760px;margin:48px auto;padding:0 20px;font:16px/1.65 Arial,sans-serif;color:#171717}a{color:#8b2010}h1{line-height:1.2}</style></head>
+<body><p><a href="/">&larr; BLAK Tickets</a></p><h1>${title}</h1>${body}<p>Questions? Email <a href="mailto:support@blaktickets.in">support@blaktickets.in</a>.</p></body></html>`;
+
+app.get("/terms", (_req, res) => res.type("html").send(policyPage("Terms of Service", "<p>BLAK Tickets provides event discovery, ticket booking and ticket validation services. Event details, entry rules and organiser-specific conditions are shown before purchase. Customers must provide accurate booking information and must not misuse, duplicate or resell tickets where prohibited.</p><p>Payments are processed securely by PayU. A booking is confirmed only after payment is verified by our server.</p>")));
+app.get("/privacy", (_req, res) => res.type("html").send(policyPage("Privacy Policy", "<p>We collect the account, contact and booking information needed to provide tickets, customer support and transaction records. Payment card or bank credentials are handled by PayU and are not stored by BLAK Tickets.</p><p>We use reasonable safeguards for stored information and share it only with service providers and event organisers when required to fulfil a booking or comply with law.</p>")));
+app.get("/refund-policy", (_req, res) => res.type("html").send(policyPage("Cancellation and Refund Policy", "<p>Unless an event displays different organiser terms, cancellations made at least 7 days before the event receive a full refund; cancellations 3–7 days before receive a 50% refund; and cancellations within 72 hours are not refundable.</p><p>Approved refunds are returned to the original payment method and normally appear within 5–7 business days. Cancelled or rescheduled events may have different refund instructions communicated to ticket holders.</p>")));
+app.get("/contact-us", (_req, res) => res.type("html").send(policyPage("Contact Us", "<p>For booking, payment, refund or event support, email <a href=\"mailto:support@blaktickets.in\">support@blaktickets.in</a>. Please include your booking or transaction ID so we can help quickly.</p>")));
+app.get("/robots.txt", (_req, res) => res.type("text").send("User-agent: *\nAllow: /\n"));
 
 app.get("/qr", async (req, res) => {
   try {
@@ -3516,7 +3550,10 @@ app.post("/payments/payu/initiate", async (req, res) => {
         return res.status(404).json({ error: EVENT_NOT_FOUND_ERROR });
       }
     }
-    const origin = process.env.PAYU_CALLBACK_BASE || `https://${req.get("host")}`;
+    const origin = publicSiteUrl(req);
+    if ((process.env.PAYU_ENV || "test").toLowerCase() === "production" && !origin.startsWith("https://")) {
+      return res.status(503).json({ error: "Production PayU callbacks require a public HTTPS URL" });
+    }
     const txnid = String(
       req.body.txnid || `VYB${Date.now()}${crypto.randomBytes(3).toString("hex")}`,
     ).slice(0, 40);
