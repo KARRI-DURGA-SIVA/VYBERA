@@ -729,6 +729,16 @@ module.exports = function opportunity(app, deps) {
     return null;
   }
   const authUserId = (req) => { try { const p = verifyJwt(bearer(req)); return p && p.sub && (!p.scope || p.scope === "opp_staff") ? p.sub : null; } catch { return null; } };
+  const cleanProviderMessage = (value, fallback) => {
+    const text = String(value || "")
+      .replace(/<[^>]*>/g, " ")
+      .replace(/&nbsp;/gi, " ")
+      .replace(/&amp;/gi, "&")
+      .replace(/&#\d+;/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+    return (text || fallback).slice(0, 300);
+  };
 
   // Start a PayU payment for a booking hold or staff purchase. Amount always comes from the database.
   app.post("/v2/payments/start", wrap(async (req, res) => {
@@ -798,7 +808,7 @@ module.exports = function opportunity(app, deps) {
       const result = data.result || {}; const meta = data.metaData || data.metadata || {};
       const intentData = String(result.intentURIData || result.intentUriData || "").trim();
       if (!r.ok || !intentData) {
-        const msg = meta.message || data.message || "PayU could not create a UPI payment request";
+        const msg = cleanProviderMessage(meta.message || data.message, "PayU could not create a UPI payment request");
         await savePaymentTransaction(fields, "Failed", false, msg);
         return fail(res, 502, msg);
       }

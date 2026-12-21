@@ -3391,9 +3391,18 @@ app.post("/r2/ticket-record", async (req, res) => {
   }
 });
 
+const normalizePayuCredential = (value) => {
+  const trimmed = String(value || "").trim();
+  const quoted = trimmed.match(/^(["'])([\s\S]*)\1$/);
+  return quoted ? quoted[2].trim() : trimmed;
+};
+
 const payuConfig = {
-  key: process.env.PAYU_KEY,
-  salt: process.env.PAYU_SALT,
+  // Vercel values are sometimes pasted from an .env file with quotes or a
+  // trailing newline. PayU hashes the credential bytes exactly, so normalize
+  // only that accidental wrapping before calculating any signature.
+  key: normalizePayuCredential(process.env.PAYU_KEY),
+  salt: normalizePayuCredential(process.env.PAYU_SALT),
   action:
     (process.env.PAYU_ENV || "test").toLowerCase() === "production"
       ? "https://secure.payu.in/_payment"
@@ -3430,7 +3439,7 @@ const makePayuHash = (fields) => {
     "",
     payuConfig.salt,
   ].join("|");
-  return crypto.createHash("sha512").update(hashString).digest("hex");
+  return crypto.createHash("sha512").update(hashString, "utf8").digest("hex");
 };
 const makePayuResponseHash = (fields) => {
   const hashString = [
@@ -3453,7 +3462,7 @@ const makePayuResponseHash = (fields) => {
     fields.txnid || "",
     fields.key || "",
   ].join("|");
-  return crypto.createHash("sha512").update(hashString).digest("hex");
+  return crypto.createHash("sha512").update(hashString, "utf8").digest("hex");
 };
 
 const savePaymentTransaction = async (fields, status, verified, error = "") => {
